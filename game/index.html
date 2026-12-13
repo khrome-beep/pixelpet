@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="en"><head><script src="shim.js"></script><meta charset="utf-8">
+<title>Pixel Pet</title>
+<meta name="claude:search" content="A browser virtual pet game in pixel-art style. Feed, clean, train with minigames, battle in an animated arena, heal and put your pet to sleep; it evolves through seven stages based on how you raise it. Can be popped out into a floating widget. Similar to classic handheld digital pets.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions":["overlay","menu-bar"]}</script>
+<style id="sty">
+:root{--bg:#3b3f45;--lcd:#b9c9a0;--ink:#2b3320;--txt:#f2f2f2;--red:#d4261c;--reddk:#8c140d;--shell:#efefec;--redhi:#ff5a4c;--redlo:#9a1710;--shellhi:#fbfbf9;--shelllo:#dcdcd8;--padhi:#f6f6f3;--padlo:#e2e2de;--edge:#b9b9b4;--tab:#c9c9c4}
+@media (prefers-color-scheme:dark){:root{--bg:#2a2d33}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:ui-monospace,Menlo,Consolas,monospace}
+body{display:flex;justify-content:center;align-items:flex-start;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
+#dev{position:relative;width:322px;max-width:100%;display:flex;gap:10px;align-items:center;padding:16px 12px 16px 16px;border-radius:20px 48px 20px 20px;
+  background:linear-gradient(180deg,var(--shellhi),var(--shell) 55%,var(--shelllo));box-shadow:0 6px 0 var(--edge),0 14px 22px rgba(0,0,0,.35)}
+#dev::before,#dev::after{content:"";position:absolute;top:-6px;height:6px;border-radius:4px 4px 0 0;background:var(--tab)}
+#dev::before{left:26%;width:46px}#dev::after{left:34%;width:12px}
+#bez{flex:1;min-width:0;position:relative;padding:10px;border-radius:16px;background:linear-gradient(145deg,var(--redhi),var(--red) 45%,var(--reddk));box-shadow:inset 0 0 0 2px rgba(255,255,255,.25),0 2px 0 var(--redlo)}
+#bez i{position:absolute;width:20px;height:8px;border-radius:4px;background:var(--red);box-shadow:inset 0 -2px 0 rgba(0,0,0,.3);z-index:1}
+#bez i:nth-of-type(1){left:14px;top:-5px}#bez i:nth-of-type(2){right:14px;top:-5px}#bez i:nth-of-type(3){left:14px;bottom:-5px}#bez i:nth-of-type(4){right:14px;bottom:-5px}
+#scr{position:relative;background:var(--lcd);border:4px solid #1c2214;border-radius:6px;color:var(--ink);overflow:hidden;box-shadow:inset 0 0 14px rgba(0,0,0,.25)}
+canvas{display:block;width:100%;image-rendering:pixelated;background:var(--lcd);touch-action:manipulation}
+#hud{padding:2px 6px;font-size:11px;display:flex;justify-content:space-between;gap:6px;border-top:2px solid #8a9a70}
+#h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}#h2{white-space:nowrap}
+#tick{display:none}
+#ctl{display:none;gap:5px;padding:0 6px 6px}
+#ctl button,.big,.mn button,.mn select{background:var(--ink);color:var(--lcd);border:0;border-radius:5px;padding:6px 3px;font:inherit;font-size:11px;cursor:pointer}
+#ctl button{flex:1}
+#panel{z-index:2}
+#swp{position:absolute;right:3px;top:38%;z-index:0;background:rgba(43,51,32,.85);color:var(--lcd);border:0;border-radius:6px;padding:6px 5px;font:inherit;font-size:10px;line-height:1;cursor:pointer}
+#swp:hover{filter:brightness(1.3)}
+#panel,#mnu{position:absolute;inset:0;z-index:1;background:var(--lcd);padding:6px;font-size:10px;line-height:1.45;overflow:auto;display:none}
+.big{display:block;width:100%;margin-top:6px}
+.mt{font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:bold;margin:0 0 6px;padding-bottom:3px;border-bottom:2px solid #8a9a70;display:flex;justify-content:space-between}
+.mg{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.mn button:disabled{opacity:.35;cursor:not-allowed}
+.mn button:hover:not(:disabled),#ctl button:hover,.big:hover{filter:brightness(1.25)}
+.mn .back{grid-column:1/-1;background:#5b6a48;color:#fff}
+#dbgpage .back{grid-column:auto}
+.mn .dsub{grid-column:1/-1;font-size:10px;margin-top:3px;opacity:.8}
+#pad{position:relative;width:84px;flex:none;align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:26px 2px 10px;border-radius:22px 30px 14px 14px;
+  background:linear-gradient(180deg,var(--padhi),var(--padlo));box-shadow:inset 0 2px 0 #fff,inset 0 -3px 0 #c5c5c0}
+.mb{display:flex;flex-direction:column;align-items:center;gap:11px}
+.rb{width:70px;height:27px;border-radius:14px;border:0;padding:0;cursor:pointer;color:#fff;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  background:radial-gradient(circle at 35% 30%,var(--redhi),var(--red) 55%,var(--redlo));box-shadow:0 0 0 3px #55575c,0 0 0 4px #8b8d92,0 3px 4px rgba(0,0,0,.45);transition:transform .06s}
+.rb:active,.rb.on{transform:translateY(2px);box-shadow:0 0 0 3px #55575c,0 0 0 4px #8b8d92,0 1px 2px rgba(0,0,0,.45)}
+.rb b{display:none}.rb small{display:block;font-size:9.5px;letter-spacing:.8px;text-transform:uppercase;font-weight:bold}
+.mini{display:flex;gap:3px;flex-wrap:nowrap;justify-content:center}
+.mini button{white-space:nowrap}.mini.wrap{flex-wrap:wrap}#ver{position:absolute;left:18px;bottom:3px;font-size:7px;letter-spacing:.5px;color:#8a8a86;opacity:.9;pointer-events:none;user-select:none}
+.mini button{background:#d6d6d1;color:#333;border:0;border-radius:10px;padding:2px 3px;font:inherit;font-size:6px;cursor:pointer;box-shadow:0 2px 0 #aaa}
+.ring{position:absolute;right:-12px;top:22%;width:22px;height:36px;border:4px solid #aeb0b4;border-left:0;border-radius:0 24px 24px 0;box-shadow:2px 2px 3px rgba(0,0,0,.3);z-index:-1}
+#dot{display:none;width:40px;height:40px;margin:3px;position:relative;border-radius:50%;border:3px solid #55575c;font-size:19px;align-items:center;justify-content:center;cursor:pointer;padding:0;
+  background:radial-gradient(circle at 35% 30%,var(--redhi),var(--red) 55%,var(--redlo));box-shadow:0 3px 5px rgba(0,0,0,.45)}
+#bdg{display:none;position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;border-radius:8px;background:#ffd400;color:#a01010;border:2px solid #a01010;font:bold 10px/12px sans-serif;text-align:center;box-sizing:border-box;padding:0 2px;pointer-events:none}
+html.mini #dot.alert{animation:wob 1s infinite}html.mini #dot.alert #bdg{display:block}
+@keyframes wob{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-14deg)}80%{transform:rotate(12deg)}90%{transform:rotate(-8deg)}}
+html.mini #dev{display:none}html.mini #dot{display:flex}html.mini body{padding:0!important}html.mini #dot{-webkit-app-region:no-drag;touch-action:none}
+html.ovl,html.ovl body{background:transparent!important}
+html.ovl body{margin:0;padding:6px 0;overflow:hidden}
+html.ovl #dev{box-shadow:0 6px 0 var(--edge)}html.ovl .ring{display:none}
+html.ovl #dev{touch-action:none}
+html.ttl #pad .rb,html.ttl #swp{pointer-events:none;opacity:.4}
+#pwr{display:none;position:absolute;top:4px;right:10px;width:18px;height:18px;padding:0;border:0;border-radius:50%;cursor:pointer;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 35% 30%,var(--redhi),var(--red) 55%,var(--redlo));box-shadow:0 0 0 2px #55575c,0 2px 3px rgba(0,0,0,.45)}
+#pwr:active{transform:translateY(1px)}#pwr svg{width:10px;height:10px;display:block}
+html.app #pwr{display:flex}
+@media (max-width:300px){#dev{flex-direction:column}#pad{width:100%;flex-direction:row;flex-wrap:wrap}.mb{flex-direction:row;flex-wrap:wrap;justify-content:center}.ring{display:none}}
+</style></head>
+<body>
+<div id="dev">
+ <div id="bez"><i></i><i></i><i></i><i></i>
+  <div id="scr">
+   <canvas id="cv" width="128" height="96"></canvas>
+   <div id="hud"><span id="h1"></span><span id="h2"></span></div>
+   <div id="tick"></div><div id="ctl"></div><div id="panel"></div>
+   <div id="mnu" class="mn"></div><button id="swp" title="Swap to your other digimon" style="display:none">⇄</button>
+  </div>
+ </div>
+ <div id="pad"><button id="pwr" title="Save and quit Pixel Pet completely"><svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M6 1v4.6"/><path d="M3.1 3.2a4.2 4.2 0 1 0 5.8 0"/></svg></button><div class="mb" id="mb"></div>
+  <div class="mini"><button id="pop" title="Pop the pet out into its own small window">Pop out</button><button id="optb" title="Options: colors, desktop settings, backups">Options</button><button id="dbgb" title="Author only" style="display:none">Debug</button></div>
+ </div>
+ <div id="ver"></div><div class="ring"></div>
+</div>
+<button id="dot" title="Click to bring the pet back">🥚<span id="bdg">!</span></button>
+<div id="dbgpage" style="display:none">
+ <div class="mt"><span>Debug</span></div>
+ <div class="mg"><button data-sp="1" class="sp">x1</button><button data-sp="60" class="sp">x60</button><button data-sp="600" class="sp">x600</button><button data-sp="3600" class="sp">x3600</button>
+  <select id="dsel" title="Debug: pick any digimon" style="grid-column:1/-1"></select>
+  <button id="dset" title="Debug: turn the active pet into the selected digimon" class="cl">Set form</button><button id="sprb" title="Load sprite sheets, or single frames for one digimon" class="cl">Load sprites</button>
+  <button id="dgg" class="cl">Give Digidex</button><button id="rst">Reset all</button><button class="back cl">Back</button></div>
+</div>
+<input id="spr" type="file" accept="image/png" multiple hidden><input id="frm" type="file" accept="image/png" multiple hidden>
+<script>
+const CFG={HUNGER_STEP:6,HUNGER_MISTAKE:20,POOP_EVERY:40,POOP_MAX:3,POOP_SICK:4,DEATH_SICK:20,NEED_DAYS:15,   // 3 poops=care mistake, 4=sick, 20 sicknesses=death; NEED_DAYS tunes how fast needs grow
+  SLEEP_START:22,SLEEP_END:7,SLEEP_MISTAKE:60,INJURY_MISTAKE:60,
+  TIRE_MISTAKE:3,TRAIN_LOCK:30,TRAIN_REST:10,   // consecutive trainings -> tired; rest minutes that reset it
+  EVO_MIN:[10,360,1440,2160,2880,Infinity,Infinity]};   // Baby I 10m, Baby II 6h, Rookie 24h, Champion 36h, Ultimate 48h; Mega -> Super Mega is never timed
+const TRN={atk:{sp:1.1,tsp:2.8},def:{sp:26,tsp:42,gap:.8,tgap:.62},spd:{need:[30,25],tmul:1.3,slow:.7}};
+// personality hooks: sp=move speed mult, cd=seconds between attacks, atk=chance to actually attack when ready, dodge=chance to dodge, flee=runs when hurt
+const PERS={aggressive:{sp:1.15,cd:.8,atk:1,flee:0},cautious:{sp:1,cd:1.7,atk:.5,flee:1},mischievous:{sp:1.1,cd:1,atk:.9,flee:0}};
+// Triangle: aggressive beats cautious (catches it), mischievous dodges+counters aggressive, cautious can't be dodged/countered by mischievous.
+// DODGE = chance a mischievous defender dodges an attacker of that personality; CM = counter damage multiplier.
+const DODGE={aggressive:.3,cautious:0,mischievous:.12},CM={aggressive:1.5,cautious:1,mischievous:1.2};   // dodge chance is also scaled by defender/attacker speed
+const PK=Object.keys(PERS);
+const STAGES=['Baby 1','Baby 2','Rookie','Champion','Ultimate','Mega','Super Mega'];
+/* Species are PLACEHOLDERS. req keys: atk/def/spd (min training), w,l (wins/losses), mist/maxMist (care mistakes),
+   dark (min of lights-off while awake in daytime). First match wins; last entry is the fallback. `spr` = image URL/data-URI. */
+const TREE={};const mv=(n,p)=>({n,p});
+const BASE_RANGE=[[3,5],[6,9],[10,15],[25,30],[45,55],[70,80],[95,105]];   // allowed total base stats per stage
+/* ===== EGG GROUPS ===== each egg has its own roster. Placeholder sprites: procedural blobs, `spr` (image URL / data-URI) can be added per species later. */
+const EGGS={dragon:{name:"Dragon's Roar Egg",icon:'🥚',root:'jyarimon',m:['guil','dragon'],desc:'Dinosaurs, dragons and fiery brawlers. Branching lines that reward hard training and careful raising.'},
+  nature:{name:'Nature Spirits Egg',icon:'🌿',root:'leafmon',m:['gabu','nature','nsp'],desc:'Beasts, sly foxes and insects of meadows and forests. Lines that reward speed, patience and a bond with your pet.'}};
+/* Requirements per target form (tokens): atk/def/spd N = training this stage, win/loss N, mis>=N / mis<=N care mistakes this stage, hap N / hap<=N happiness,
+   dark N = minutes lights-off in daytime this stage, tour N / boss N = tournament wins / adventure bosses this stage, p:personality.
+   At the stage timer the pet evolves into the form meeting the MOST requirements; none met or a tie = it waits. */
+const REQS={agumon:'p:cautious atk6',vmon:'p:aggressive spd6',guilmon:'p:mischievous def6',
+  greymon:'atk12 win5 mis<=2',tyranomon:'def10 p:aggressive mis>=2',xvmon:'spd10 atk10 win6',vdramon:'spd12 hap70 mis<=1',growmon:'atk10 def12 mis<=2',airdramon:'p:mischievous dark90 mis>=3',
+  metalgreymon:'atk20 def10 win8 mis<=2',skullgreymon:'atk18 mis>=6 hap<=30 loss4',metaltyranomon:'def20 atk12 win8 p:aggressive',aerov:'spd24 hap60 win6 mis<=3',megalogrowmon:'atk18 def18 win10 hap60 mis<=2',megadramon:'atk16 dark150 mis>=4 p:mischievous',wingdramon:'spd18 def16 hap80 p:cautious',
+  wargreymon:'atk28 win14 tour1 hap80 mis<=2',dukemon:'atk22 def22 win12 hap85 mis<=1',chaosdramon:'def28 atk20 win14 mis>=5 p:aggressive',slayerdramon:'spd26 atk20 boss2 hap70 mis<=3',ulforce:'spd28 def18 hap90 tour1 mis<=1',megidramon:'atk28 mis>=8 dark240 loss6 hap<=25',imperialdragon:'spd26 atk22 def18 hap85 mis<=1'};
+Object.assign(REQS,{gabumon:'p:aggressive def6',renamon:'p:mischievous atk6',wormmon:'p:cautious spd6',
+  garurumon:'spd10 win5 mis<=2',dobermon:'atk12 def6 p:aggressive mis>=3',gryzmon:'atk8 def8 hap60',kyubimon:'def8 hap70 mis<=1',stingmon:'spd10 atk8 mis<=2',kuwagamon:'atk10 dark60 p:mischievous mis>=1',
+  weregarurumon:'spd20 atk14 win8 mis<=2',cerberumon:'atk22 def10 win10 p:aggressive',grappuleomon:'def20 atk14 hap60',callismon:'atk16 mis>=4 dark150 p:mischievous',taomon:'def18 spd14 hap80 mis<=1',jewelbeemon:'def16 spd16 hap70 mis<=2',okuwamon:'atk20 def12 dark90 mis>=3',
+  metalgarurumon:'spd26 atk20 win14 hap80 mis<=2',baihumon:'def28 atk18 hap85 tour1 mis<=1',banchostingmon:'atk26 spd22 win14 boss2 mis>=3',tyrantkabuterimon:'atk28 def20 win14 dark240 mis>=5',sakuyamon:'def24 spd24 hap90 tour1 mis<=1',marsmon:'atk24 def22 win12 boss2 hap70',grankuwagamon:'atk28 spd20 win14 hap75 mis<=2'});   // Gran Kuwagamon only from Dinobeemon
+const REQK={atk:p=>p.tr.atk,def:p=>p.tr.def,spd:p=>p.tr.spd,win:p=>p.w,loss:p=>p.l,mis:p=>p.tmist,hap:p=>p.hap,dark:p=>p.dark,tour:p=>p.stT||0,boss:p=>p.stB||0};
+const REQW={atk:2,def:2,spd:2,dark:2,tour:2,boss:2};   // hard-earned requirements count double, cheap ones (care, happiness, wins, personality) count 1
+function REQ(str){return str.split(' ').filter(Boolean).map(t=>{
+  let m=t.match(/^p:(\w+)$/);if(m)return{t,w:1,f:p=>p.pers===m[1]};
+  m=t.match(/^([a-z]+)(<=|>=)?(\d+)$/);const g=REQK[m[1]],v=+m[3],le=m[2]==='<=';return{t,w:REQW[m[1]]||1,f:p=>le?g(p)<=v:g(p)>=v}})}
+const REQN={atk:'ATK training',def:'DEF training',spd:'SPD training',win:'wins',loss:'losses',mis:'care mistakes',hap:'happiness',dark:'min lights off by day',tour:'tournament wins',boss:'bosses'};
+const reqText=t=>{let m=t.match(/^p:(\w+)$/);if(m)return 'personality '+m[1];m=t.match(/^([a-z]+)(<=|>=)?(\d+)$/);return REQN[m[1]]+' '+(m[2]==='<='?'max ':'min ')+m[3]};
+// [id, name, stage, color, [atk,def,spd] base, family, personality nudge, evolves to]
+const SP=[
+['jyarimon','Jyarimon',0,'#f2a65a',[2,1,1],'DR','',['gigimon']],
+['gigimon','Gigimon',1,'#f06a4a',[2,3,2],'DR','',['agumon','vmon','guilmon']],
+['agumon','Agumon',2,'#e8913a',[5,4,4],'DR','',['greymon','tyranomon','airdramon']],
+['vmon','V-mon',2,'#4a7fd6',[4,4,5],'VB','',['xvmon','vdramon','airdramon']],
+['guilmon','Guilmon',2,'#d24a4a',[6,4,3],'DR','',['growmon','tyranomon','vdramon']],
+['greymon','Greymon',3,'#d9772a',[14,8,6],'DR','aggressive',['metalgreymon','skullgreymon']],
+['tyranomon','Tyranomon',3,'#b8452e',[10,14,4],'DR','aggressive',['metaltyranomon','skullgreymon','megadramon']],
+['xvmon','XV-mon',3,'#3a6fd0',[8,6,15],'VB','mischievous',['aerov','wingdramon']],   // + Paildramon through fusion (see FUSIONS)
+['vdramon','V-dramon',3,'#5a8ae0',[6,9,13],'VB','mischievous',['aerov','wingdramon']],
+['growmon','Growmon',3,'#c23a5a',[12,12,5],'DR','aggressive',['megalogrowmon','metaltyranomon','megadramon']],
+['airdramon','Airdramon',3,'#8a5ac0',[7,6,15],'WG','mischievous',['wingdramon','megadramon','aerov']],
+['metalgreymon','Metal Greymon',4,'#9aa6b8',[26,16,8],'ME','aggressive',['wargreymon','dukemon']],
+['metaltyranomon','Metal Tyranomon',4,'#8a8fa0',[18,26,6],'ME','cautious',['chaosdramon','slayerdramon']],
+['paildramon','Paildramon',4,'#4a9ad8',[18,12,22],'VB','',['imperialdragon','ulforce']],   // fusion only
+['aerov','Aero V-dramon',4,'#4ac0d0',[14,12,26],'WG','mischievous',['ulforce','slayerdramon']],
+['megalogrowmon','Megalo Growmon',4,'#d85a4a',[22,22,8],'DR','aggressive',['dukemon','wargreymon']],
+['megadramon','Megadramon',4,'#6a3a7a',[24,10,16],'DA','mischievous',['megidramon','chaosdramon']],
+['wingdramon','Wingdramon',4,'#7ac0e8',[14,14,24],'WG','cautious',['slayerdramon','ulforce']],
+['skullgreymon','Skull Greymon',4,'#c8c8b8',[30,8,12],'DA','aggressive',['megidramon','chaosdramon']],
+['wargreymon','War Greymon',5,'#e0a020',[38,22,15],'ME','aggressive',[]],
+['chaosdramon','Chaosdramon',5,'#5a5a6a',[26,40,9],'ME','',[]],
+['imperialdragon','Imperialdramon Dragon Mode',5,'#3a5ac8',[24,28,24],'VB','',[]],
+['imperialfm','Imperialdramon Fighter Mode',5,'#2a4ab0',[32,16,28],'VB','',[]],
+['ulforce','Ulforce V-dramon',5,'#6ab0f0',[20,25,30],'VB','mischievous',[]],
+['dukemon','Dukemon',5,'#e8e8f0',[28,30,17],'VB','cautious',[]],
+['megidramon','Megidramon',5,'#a01830',[40,14,21],'DA','aggressive',[]],
+['slayerdramon','Slayerdramon',5,'#3a8a6a',[26,16,33],'WG','',[]],
+['omnimon','Omnimon',6,'#f0f0f0',[40,35,25],'VB','',[]],               // fusion only (placeholder)
+['examon','Examon',6,'#e8c040',[38,34,28],'DR','',[]],                 // fusion only (placeholder)
+['paladin','Imperialdramon Paladin Mode',6,'#fff2c0',[34,36,30],'VB','',[]],   // fusion + item only (placeholder)
+/* ===== Nature Spirits egg ===== */
+['leafmon','Leafmon',0,'#8fd04a',[1,2,1],'NSp','',['minomon']],
+['minomon','Minomon',1,'#9a7a4a',[2,3,2],'NSp','',['gabumon','renamon','wormmon']],
+['gabumon','Gabumon',2,'#d8c46a',[4,6,3],'NSp','',['garurumon','dobermon','gryzmon']],
+['renamon','Renamon',2,'#e8c050',[4,3,7],'NSp','',['kyubimon','garurumon','gryzmon']],
+['wormmon','Wormmon',2,'#7fc050',[5,3,5],'JT','',['stingmon','kuwagamon','dobermon']],
+['garurumon','Garurumon',3,'#5a7ad0',[11,7,11],'NSp','cautious',['weregarurumon','cerberumon','grappuleomon']],
+['dobermon','Dobermon',3,'#5a3a3a',[14,8,8],'NSo','aggressive',['cerberumon','callismon']],
+['gryzmon','Gryzmon',3,'#c89a3a',[11,10,8],'NSp','aggressive',['grappuleomon','callismon']],
+['kyubimon','Kyubimon',3,'#f0d070',[8,8,12],'NSp','cautious',['taomon','weregarurumon']],
+['stingmon','Stingmon',3,'#4a9a5a',[10,6,12],'JT','mischievous',['jewelbeemon','okuwamon']],   // + Dinobeemon through fusion (see FUSIONS)
+['kuwagamon','Kuwagamon',3,'#b03a3a',[12,10,6],'JT','aggressive',['okuwamon','jewelbeemon']],
+['taomon','Taomon',4,'#e8d890',[14,16,22],'NSp','cautious',['sakuyamon','baihumon']],
+['jewelbeemon','Jewelbeemon',4,'#e0a830',[18,14,20],'JT','',['tyrantkabuterimon','banchostingmon']],
+['dinobeemon','Dinobeemon',4,'#3a8a6a',[20,14,20],'JT','',['grankuwagamon']],   // fusion only
+['weregarurumon','Were Garurumon',4,'#4a5ab8',[20,12,20],'NSp','',['metalgarurumon','marsmon']],
+['cerberumon','Cerberumon',4,'#3a3a4a',[24,16,12],'NSo','aggressive',['metalgarurumon','marsmon']],
+['okuwamon','Okuwamon',4,'#8a2a2a',[24,14,14],'JT','aggressive',['tyrantkabuterimon','banchostingmon']],
+['callismon','Callismon',4,'#6a3a8a',[20,14,18],'NSo','mischievous',['marsmon','baihumon']],
+['grappuleomon','Grappu Leomon',4,'#d0a050',[22,20,10],'NSp','',['baihumon','metalgarurumon']],
+['metalgarurumon','Metal Garurumon',5,'#8a9ab8',[28,22,28],'ME','',[]],
+['baihumon','Baihumon',5,'#f0f0e8',[24,32,20],'VB','cautious',[]],
+['banchostingmon','Bancho Stingmon',5,'#3a6a4a',[32,18,26],'JT','aggressive',[]],
+['grankuwagamon','Gran Kuwagamon',5,'#a03030',[34,24,18],'JT','aggressive',[]],
+['tyrantkabuterimon','Tyrant Kabuterimon',5,'#7a2a2a',[34,28,14],'JT','aggressive',[]],
+['sakuyamon','Sakuyamon',5,'#e8e0f0',[30,20,28],'NSp','',[]],
+['sakuyamonmiko','Sakuyamon Miko Mode',5,'#f8d0d8',[18,32,28],'NSp','cautious',[]],
+['marsmon','Marsmon',5,'#6a6a7a',[32,26,18],'NSp','',[]]];
+const BIAS={};
+SP.forEach(([id,name,stage,col,b,fam,bias,next])=>{
+  TREE[id]={id,name,stage,col,fam,next:next.map(to=>({to})),base:{atk:b[0],def:b[1],spd:b[2]},req:[],
+    moves:stage===1?[mv('Tackle',6),mv('Bubble Pop',9)]:stage>=2?[mv('Tackle',5+stage*3),mv(name+' Blast',9+stage*4)]:[]};
+  if(bias)BIAS[id]=bias});
+Object.keys(REQS).forEach(k=>TREE[k].req=REQ(REQS[k]));
+TREE.imperialdragon.swap='imperialfm';TREE.imperialfm.swap='imperialdragon';TREE.sakuyamon.swap='sakuyamonmiko';TREE.sakuyamonmiko.swap='sakuyamon';   // form swap button (Tamer menu) unlocks for these
+/* Fusions: two pets of the right forms merge into one. `host` = the pet you fuse FROM; it becomes the result and keeps its own slot, personality and life, the partner is absorbed.
+   No host = either pet can be the host. The result keeps the COMBINED acquired stats (training + inherited + item bonuses) of both. `item` = a key item is consumed instead of a partner pet.
+   Forms that do not exist yet (breakdramon) simply never match until a later egg group adds them. */
+const FUSIONS=[
+  {to:'paildramon',parts:['xvmon','stingmon'],host:'xvmon'},       // proposal: the pet you fuse FROM becomes the result, the other is absorbed
+  {to:'dinobeemon',parts:['stingmon','xvmon'],host:'stingmon'},
+  {to:'omnimon',parts:['wargreymon','metalgarurumon']},
+  {to:'examon',parts:['slayerdramon','breakdramon']},
+  {to:'paladin',parts:['imperialfm'],item:'omniblade'}];
+const ACQ=['atk','def','spd'];
+function fusionFor(p){   // fusion available when `p` (the active pet) is the host
+  if(!p||p.egg||p.fridge||p.dead)return null;
+  const other=pets.find(q=>q!==p&&!q.egg&&!q.dead&&!q.fridge);
+  for(const f of FUSIONS){
+    if(!TREE[f.to])continue;
+    if(f.item){if(p.id===f.parts[0]&&(inv[f.item]||0)>0)return{f,partner:null};continue}
+    if(!other)continue;
+    const [a,b]=f.parts;
+    if(f.host){if(p.id===f.host&&other.id===(f.host===a?b:a))return{f,partner:other}}
+    else if((p.id===a&&other.id===b)||(p.id===b&&other.id===a))return{f,partner:other}}
+  return null;
+}
+function doFusion(p,fu){
+  const f=fu.f,part=fu.partner,from=[TREE[p.id],part?TREE[part.id]:null],to=TREE[f.to];
+  if(part){ACQ.forEach(k=>{p.gain[k]+=part.gain[k];p.inh[k]+=part.inh[k];p.itm[k]+=part.itm[k]});   // combined acquired stats of both
+    p.tw+=part.tw;p.tl+=part.tl;   // combined win/loss record (totals)
+    pets.splice(pets.indexOf(part),1)}
+  if(f.item){inv[f.item]--;if(inv[f.item]<=0)delete inv[f.item]}
+  ai=pets.indexOf(p);s=p;
+  p.id=f.to;p.stage=to.stage;p.age=0;p.tr={atk:0,def:0,spd:0};p.w=0;p.l=0;p.tmist=0;p.dark=0;p.stT=0;p.stB=0;p.evoWait=null;p.swapUntil=0;
+  p.consec=0;p.tiredN=0;p.noTrain=0;unlocked=true;
+  say(`Fused into ${to.name}!`+(part?` (${from[1].name} was absorbed)`:` (the ${IT[f.item].n} was used up)`));
+  const tot=ACQ.reduce((a,k)=>a+p.gain[k]+p.inh[k]+p.itm[k],0);
+  return {to,from,tot,rec:`${p.tw}W ${p.tl}L`};
+}
+const fuseNames=fu=>fu.partner?`${TREE[fu.partner.id].name}`:IT[fu.f.item].n;
+/* Tamer profiles: each tamer's save lives in this app under its own key ('pixelpet.save.<name>'); the title screen picks who is playing.
+   A deliberate reload (update, Reload button, restore) stamps 'pp.resume' right before reloading so the same tamer carries on; opening the app any other time always starts at the title screen. */
+const TAMER=(()=>{try{const r=JSON.parse(localStorage.getItem('pp.resume')||'null');if(r&&r.name&&Date.now()-r.t<10000)return String(r.name)}catch(e){}return null})();
+const KEY=TAMER?'pixelpet.save.'+TAMER:'pixelpet.none';
+if(!TAMER)window.__ro=1;   // title screen is up: nothing is saved until a tamer is chosen
+const fresh=(g='dragon')=>mkF({id:EGGS[g].root,grp:g,evoWait:null,stT:0,stB:0,swapUntil:0,stage:0,age:0,hunger:3,hAcc:0,zeroT:0,poops:0,pAcc:0,lights:true,sleepT:0,warned:0,dark:0,
+  inj:false,injT:0,mist:0,f:{h:0,p:0,s:0,i:0,q:0},tr:{atk:0,def:0,spd:0},w:0,l:0,tw:0,tl:0,tmist:0,
+  consec:0,tiredN:0,lastTr:0,noTrain:0,pers:PK[Math.floor(Math.random()*3)],hap:50,hapIdle:0,actR:0,vitUntil:0,wh:0,as:0,ls:0,hist:[],plock:null,egg:false,eggT:0,life:0,sickN:0,gen:1,gain:{atk:0,def:0,spd:0},inh:{atk:0,def:0,spd:0},itm:{atk:0,def:0,spd:0},needRed:0,lineId:null,dead:0,adv:null,ribbon:0,gear:null,potty:0,drinkUntil:0,nextBonus:0,
+  clk:Date.now(),last:Date.now(),log:['An egg hatched!']});
+let s,pets=[],ai=0,unlocked=false,bits=0,inv={},tourDate='',firstRun=false,MB={};
+try{const raw=JSON.parse(localStorage.getItem(KEY)||'null');firstRun=!raw;
+  pets=(raw?(raw.pets||[raw]):[]).map(o=>Object.assign(fresh(),o)).filter(p=>TREE[p.id]).slice(0,2);
+  ai=Math.max(0,Math.min((raw&&raw.ai)||0,pets.length-1));unlocked=!!(raw&&raw.unlocked);bits=(raw&&raw.bits)||0;inv=(raw&&raw.inv)||{};tourDate=(raw&&raw.tourDate)||''}catch(e){pets=[]}
+if(!pets.length){pets=[fresh()];firstRun=true}
+pets.forEach(p=>{p.adv=null;if(!PERS[p.pers])p.pers='cautious';if(!p.pw||typeof p.pw.cautious!=='number')p.pw=mkPW(p.pers)});
+unlocked=unlocked||pets.some(p=>p.stage>=2);s=pets[ai];
+const save=()=>{if(window.__ro)return;try{localStorage.setItem(KEY,JSON.stringify({pets,ai,unlocked,bits,inv,tourDate,saved:Date.now()}))}catch(e){}};
+const keepTamer=()=>{try{if(TAMER)localStorage.setItem('pp.resume',JSON.stringify({name:TAMER,t:Date.now()}))}catch(e){}};
+let note='',noteT=0;
+const say=t=>{s.log.push(t);if(s.log.length>6)s.log.shift();if(pets.length>1&&s!==pets[ai]){note=(s.egg?'Egg':TREE[s.id].name)+': '+t;noteT=performance.now()}};
+const mistake=w=>{s.mist++;s.tmist++;say('Care mistake: '+w)};
+const node=()=>TREE[s.id];
+const isNight=()=>{const h=new Date(s.clk).getHours();return h>=CFG.SLEEP_START||h<CFG.SLEEP_END};
+const asleep=()=>(isNight()&&s.clk>=s.vitUntil)||!s.lights;          // lights off any time -> sleeps; night -> sleeps even with lights on
+const tireAt=()=>s.stage===1?3:5*Math.max(1,s.stage-1);   // trainings in a row before tired: rookie 5, champion 10, +5 per stage
+const tired=()=>s.consec>=tireAt();
+const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+/* ===== PERSONALITY CORE ===== */
+const RES=[1,1,.9,.7,.5,.35,.25],PTOP={atk:'aggressive',def:'cautious',spd:'mischievous'}; // RES: higher stages resist shifts (items can lock: s.plock)
+const hearts=v=>{v=clamp(v,0,4);const f=Math.floor(v),h=v-f>=.5;return '♥'.repeat(f)+(h?'◐':'')+'♡'.repeat(4-f-(h?1:0))};
+function mkPW(p){const o={aggressive:20,cautious:20,mischievous:20};o[p]=60;return o}
+function mkF(o){o.pw=mkPW(o.pers);return o}
+function updPers(){
+  if(s.plock){s.pers=s.plock;return}
+  const top=PK.reduce((b,k)=>s.pw[k]>s.pw[b]?k:b,s.pers);
+  if(top!==s.pers&&s.pw[top]>s.pw[s.pers]+2){s.pers=top;say('Personality is now '+top+'!')}
+}
+function shiftP(t,a){
+  if(s.plock)return;a*=RES[s.stage];const o=PK.filter(k=>k!==t),tot=o.reduce((x,k)=>x+s.pw[k],0)||1;a=Math.min(a,tot);
+  o.forEach(k=>s.pw[k]-=a*s.pw[k]/tot);s.pw[t]+=a;updPers();
+}
+const hap=d=>{s.hap=clamp(s.hap+d,0,100)};
+const stat=(p,k)=>TREE[p.id].base[k]+p.gain[k]+p.inh[k]+p.itm[k];   // species base + training + inherited + item bonuses
+const needF=p=>{const raw=1+Math.pow(p.life/(CFG.NEED_DAYS*1440),2);return 1+(raw-1)*(1-p.needRed)};   // grows with age; items can lower p.needRed (0..1)
+const addItem=(n,c=1)=>{inv[n]=(inv[n]||0)+c};
+const DIGIDEX_URL='https://claude.ai/artifact/LJEU4WFgwt4qWnKXWbwhvy';
+const IT={digidex:{n:'Digidex',d:'A library of every digimon: evolution lines and requirements, by egg group. Open it from the Bag.',x:1},omniblade:{n:'Omniblade',d:'Left by an Omnimon that lived 14+ days. Needed for Imperialdramon Paladin Mode.',x:1},yribbon:{n:'Yellow ribbon',d:'Rare decoration won in tournaments, toggle in the bag'},energy:{n:'Energy drink',d:'Removes tiredness; hunger drops faster for a while'},ribbon:{n:'Ribbon',d:'Decoration, toggle in the bag'},potty:{n:'Portapotty',d:'Cleans the next 4 poops automatically'},
+  dumbbell:{n:'Dumbbell',d:'Equip: attack training +1'},vine:{n:'Jumping vine',d:'Equip: speed training +1'},vest:{n:'Weighted vest',d:'Equip: defense training +1'},
+  candy:{n:'Candy bar',d:'Raises hunger and happiness'},halloween:{n:'Halloween candy',d:'Like candy, plus more mischievous'},
+  algae:{n:'Algae snack',d:'Like candy; Deep Savers family: extra happiness + next training +1'},fruit:{n:'Exotic fruit',d:'Like candy; Jungle Troopers family: extra happiness + next training +1'}};
+const GEARK={atk:'dumbbell',spd:'vine',def:'vest'};   // training item per stat (one equipped at a time)
+const GEARMAP={ME:'dumbbell',VB:'dumbbell',DR:'dumbbell',NSp:'vine',JT:'vine',WG:'vine',DS:'vest',NSo:'vest',DA:'vest'};   // boss reward by area (champion+)
+const COMMON={NSo:['halloween'],DA:['halloween'],DS:['algae'],JT:['fruit']};
+const commonPool=a=>['candy',...(COMMON[a]||[])];
+const PRICE={digidex:10000,candy:15,halloween:20,algae:25,fruit:25,energy:50,ribbon:100,potty:200};   // shop prices (friendly digimon use the same for items they sell)
+function useItem(k){
+  const d=IT[k];if(!d||!inv[k])return;
+  if(d.x){say('This is a key item.');return}
+  if(s.egg||s.fridge||s.dead){say('Not right now.');return}
+  if(d.n&&GEARK.atk===k||GEARK.spd===k||GEARK.def===k){
+    if(s.gear===k){s.gear=null;say('Unequipped the '+d.n+'.');return}
+    if(pets.filter(p=>p.gear===k).length>=inv[k]){say('Every '+d.n+' is already equipped.');return}
+    s.gear=k;say('Equipped the '+d.n+'.');return}
+  if(k==='ribbon'||k==='yribbon'){const v=k==='ribbon'?1:2;s.ribbon=s.ribbon===v?0:v;say(s.ribbon?'Wearing the '+d.n.toLowerCase()+'!':'Ribbon removed.');return}
+  if(asleep()){say('Zzz... sleeping.');return}
+  if(k==='energy'){s.consec=0;s.tiredN=0;s.noTrain=0;s.drinkUntil=s.clk+20*60000;say('Energized! Not tired, but hungrier for a while.')}
+  else if(k==='potty'){if(s.potty>0){say('A portapotty is already out.');return}s.potty=4;say('Portapotty set up! It will take the next 4 poops.')}
+  else{   // snacks
+    s.hunger=Math.min(4,s.hunger+.5);hap(5);eatUntil=performance.now()+1200;
+    if(k==='halloween')shiftP('mischievous',4);
+    const fam=TREE[s.id].fam;
+    if((k==='algae'&&fam==='DS')||(k==='fruit'&&fam==='JT')){hap(8);s.nextBonus=1;say('Tastes like home! Extra happy, next training +1.')}else say('Yum!')}
+  inv[k]--;if(inv[k]<=0)delete inv[k];
+}
+function bury(){
+  for(let i=pets.length-1;i>=0;i--){const p=pets[i];if(!p.dead)continue;
+    const days=p.life/1440,rel=TREE[p.lineId||p.id].name+' Relic';addItem(rel);   // relic item per evolution line (placeholder)
+    let msg=`<b>${TREE[p.id].name}</b> passed away after ${days.toFixed(1)} days.<br>Received: ${rel}`;
+    if(p.id==='omnimon'&&days>=14){addItem('omniblade');msg+='<br>Received: Omniblade'}
+    if(days>=14){const e=fresh(p.grp||'dragon'),pct=Math.max(.1,.5*Math.pow(.85,p.gen-1));   // each generation keeps a smaller share
+      e.egg=true;e.eggT=5;e.gen=p.gen+1;e.pers=p.pers;e.pw={...p.pw};e.lineSrc=p.lineId||p.id;
+      ['atk','def','spd'].forEach(k=>e.inh[k]=Math.round(pct*(p.gain[k]+p.inh[k]+p.itm[k])));
+      e.log=['An egg was left behind.'];pets[i]=e;msg+=`<br>It left an egg! (keeps ${Math.round(pct*100)}% of its acquired stats, and its personality)`}
+    else{pets.splice(i,1);msg+='<br>It was too young to leave an egg.'}
+    deaths.push(msg)}
+  if(!pets.length){const e=fresh();e.egg=true;e.eggT=5;e.log=['A new egg appeared.'];pets.push(e);deaths.push('A new egg appears so you can start again.')}
+  ai=clamp(ai,0,pets.length-1);s=pets[ai];
+}
+const fmtT=m=>m>=120?(m/60).toFixed(1)+' h':Math.round(m)+' min';
+let beepQ=0,ac;
+function beep(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();
+  o.type='square';o.frequency.value=880;g.gain.value=.04;o.connect(g);g.connect(ac.destination);o.start();o.frequency.setValueAtTime(620,ac.currentTime+.12);o.stop(ac.currentTime+.3)}catch(e){}}
+
+function step(sec){
+  if(s.dead)return;
+  if(s.fridge){s.clk+=sec*1000;return}   // fridge: everything frozen except the day/night clock
+  if(s.adv){s.clk+=sec*1000;s.age+=sec/60;s.life+=sec/60;if(s.age>=CFG.EVO_MIN[s.stage]&&s.stage<6)evolve();return}   // adventure: hunger/poop/happiness paused, evolution keeps counting
+  if(s.egg){s.clk+=sec*1000;s.eggT-=sec/60;if(s.eggT<=0){s.egg=false;s.age=0;say('The egg hatched!');flashUntil=performance.now()+700}return}
+  const m=sec/60,night=isNight();s.clk+=sec*1000;const slp=asleep();
+  if(night&&s.lights&&slp){s.sleepT+=m;if(s.sleepT>=CFG.SLEEP_MISTAKE&&!s.f.s){s.f.s=1;mistake('slept with lights on')}
+    if(!s.warned){s.warned=1;beepQ=1;say('Fell asleep... lights still on!')}}
+  else{s.sleepT=0;s.warned=0;if(!night)s.f.s=0}
+  if(!night&&!s.lights)s.dark+=m;
+  s.age+=m;s.life+=m;const nd=needF(s),r=slp?.5:1;                 // sleeping pets get hungry/poop at half speed
+  s.hAcc+=m*r*Math.sqrt(nd)*(s.clk<s.drinkUntil?3:1);if(s.hAcc>=CFG.HUNGER_STEP){s.hAcc=0;s.hunger=Math.max(0,s.hunger-1)}
+  if(s.hunger===0){if(!slp)s.zeroT+=m;if(s.zeroT>=CFG.HUNGER_MISTAKE&&!s.f.h&&!slp){s.f.h=1;mistake('left hungry')}}else{s.zeroT=0;s.f.h=0}
+  s.pAcc+=m*(slp?.15:1)*nd;if(s.pAcc>=CFG.POOP_EVERY){s.pAcc=0;if(s.potty>0){s.potty--;say('The portapotty took care of it!')}else if(s.poops<CFG.POOP_SICK)s.poops++}
+  if(s.poops>=CFG.POOP_MAX&&!s.f.p&&!slp){s.f.p=1;mistake('too much poop')}
+  if(s.poops>=CFG.POOP_SICK&&!s.f.q){s.f.q=1;s.sickN++;say(`Got sick from the poop! (${s.sickN}/${CFG.DEATH_SICK})`);if(s.sickN>=CFG.DEATH_SICK){s.dead=1;say('Passed away...')}}
+  if(s.inj&&!slp){s.injT+=m;if(s.injT>=CFG.INJURY_MISTAKE&&!s.f.i){s.f.i=1;mistake('left injured')}}
+  if(s.consec&&s.clk>=s.noTrain&&s.clk-s.lastTr>CFG.TRAIN_REST*60000){s.consec=0;s.tiredN=0}
+  s.hapIdle+=m;if(s.hapIdle>60)hap(-.04*m*nd);s.actR=Math.max(0,s.actR-m/60);   // happiness fades without activities
+  const bs=BIAS[s.id];if(bs)shiftP(bs,.03*m);
+  if(s.age>=CFG.EVO_MIN[s.stage]&&s.stage<6)evolve();
+}
+const evoHint=n=>{if(!n.next.length||s.stage>=5)return '';
+  const rows=n.next.map(x=>{const t=TREE[x.to];if(!t.req.length)return null;const tot=t.req.reduce((a,q)=>a+q.w,0),got=t.req.reduce((a,q)=>a+(q.f(s)?q.w:0),0);
+    return{t,tot,got,html:`<div style="margin:3px 0"><b>${t.name}</b> ${got}/${tot}<br><span style="font-size:.85em">${t.req.map(q=>q.f(s)?`<span style="color:#2a7a2a">✔ ${reqText(q.t)}</span>`:`✘ ${reqText(q.t)}`).join(' · ')}</span></div>`}}).filter(Boolean).sort((a,b)=>b.got-a.got||a.tot-b.tot);
+  return rows.length?`<br><br><b>Heading toward:</b> (hard requirements count x2; most points wins)${rows.map(r=>r.html).join('')}`:''};
+const evoNote=()=>{const n=node();if(!n.next.length)return ' (final form)';const left=CFG.EVO_MIN[s.stage]-s.age;
+  return left>0?` (evolves in ~${fmtT(left)})`:s.evoWait==='tie'?' (ready, but undecided)':s.evoWait==='none'?' (ready, but no form fits yet)':''};
+function evolve(){
+  const n=node();if(!n.next.length)return;
+  const sc=n.next.map(x=>{const r=TREE[x.to].req;return{to:x.to,len:r.length,n:r.reduce((a,q)=>a+(q.f(s)?q.w:0),0)}}).filter(o=>o.len===0||o.n>=1);
+  let w=null,pick=null;
+  if(!sc.length)w='none';else{const best=Math.max(...sc.map(o=>o.n)),top=sc.filter(o=>o.n===best);if(top.length>1)w='tie';else pick=top[0]}
+  if(!pick){if(s.evoWait!==w){s.evoWait=w;say(w==='tie'?'Ready to evolve, but it cannot decide...':'Ready to evolve, but no form fits yet...')}return}
+  s.evoWait=null;const old=n.name;
+  s.id=pick.to;s.stage=TREE[s.id].stage;if(s.stage>=2)unlocked=true;if(s.stage===3)s.lineId=s.id;
+  s.age=0;s.tr={atk:0,def:0,spd:0};s.w=0;s.l=0;s.tmist=0;s.dark=0;s.stT=0;s.stB=0;
+  say(old+' evolved into '+TREE[s.id].name+'!');if(s.stage===2)say('Learned '+TREE[s.id].moves.map(m=>m.n).join(' & ')+'!');
+  flashUntil=performance.now()+700;
+}
+let speed=1,flashUntil=0,eatUntil=0,refuseUntil=0,busy=false,sc=null,deaths=[];
+const refuse=m=>{say(m);refuseUntil=performance.now()+1500};
+function loop(maxSec,quiet){
+  const cur=s;
+  pets.forEach(p=>{s=p;const t=Date.now();let dt=Math.min((t-s.last)/1000,maxSec)*speed;s.last=t;
+    while(dt>0){const c=Math.min(dt,30);step(c);dt-=c}});
+  s=cur;if(!busy&&!sc&&pets.some(p=>p.dead))bury();
+  if(beepQ&&!quiet&&speed===1)beep();beepQ=0;
+}
+loop(12*3600,true);
+
+const R={};document.querySelectorAll('[id]').forEach(e=>R[e.id]=e);const $=id=>R[id],panel=$('panel'),ctl=$('ctl'),cv=$('cv'),cx=cv.getContext('2d');
+
+const mkBtn=(t,f,cls)=>{const e=document.createElement('button');e.textContent=t;if(cls)e.className=cls;e.onclick=f;return e};
+const show=(h,b=[])=>{panel.innerHTML=h;b.forEach(([t,f])=>panel.appendChild(mkBtn(t,f,'big')));panel.style.display='block'};
+const hide=()=>{panel.style.display='none';busy=false};
+const setCtl=(b)=>{ctl.innerHTML='';b.forEach(([t,f,pd])=>{const e=mkBtn(t,pd?null:f);if(pd)e.onpointerdown=f;ctl.appendChild(e)});ctl.style.display=b.length?'flex':'none'};
+const endScene=()=>{sc=null;setCtl([]);busy=false};
+const can=need=>{
+  if(busy)return false;
+  if(s.fridge){say('It is in the fridge.');return false}
+  if(s.egg){say('Still an egg...');return false}
+  if(asleep()){say('Zzz... sleeping.');return false}
+  if(need==='fight'||need==='adv'||need==='tour'){
+    if(s.stage<(need==='fight'?1:2)){say(need==='fight'?'Too young to fight/train.':'Needs to be a Rookie or higher.');return false}
+    if(s.inj){refuse('Injured! Heal first.');return false}
+    if(need==='fight'&&s.hunger<1){refuse('Too hungry!');return false}}
+  return true;
+};
+const ACT={
+  feed(){if(busy)return;if(!s.lights){say('Lights are off...');return}
+    busy=true;show('Feed what?',[
+      ['🍖 Meat (+1 heart)',()=>{hide();if(asleep())say('Zzz... too sleepy to eat.');else if(s.hunger>=4)refuse('Not hungry.');else{s.hunger=Math.min(4,s.hunger+1);eatUntil=performance.now()+1200;say('Yum!')}save()}],
+      ['💊 Vitamin (+½ heart, up 1h)',()=>{hide();s.hunger=Math.min(4,s.hunger+.5);eatUntil=performance.now()+1200;
+        if(isNight()){s.vitUntil=Math.max(s.vitUntil,s.clk)+3600000;say('Energized! Awake for 1 more hour.')}else say('Tasty! (Not sleepy yet.)');save()}],
+      ['Cancel',hide]])},
+  lights(){if(busy)return;s.lights=!s.lights;
+    say(s.lights?'Lights on.':(isNight()?'Lights off. Good night!':'Lights off. Fell asleep...'))},
+  clean(){if(busy)return;if(!s.poops){say('Nothing to clean.');return}s.poops=0;s.f.p=0;s.f.q=0;s.pAcc=0;say('Squeaky clean!')},
+  heal(){if(!can())return;if(!s.inj){say('Not injured.');return}s.inj=false;s.injT=0;s.f.i=0;say('Healed!')},
+  adv(){if(!can('adv'))return;busy=true;
+    show('Adventure - choose an area (★ = home area)',[...AKEYS.map(k=>[`${k} - ${AREAS[k].n}${TREE[s.id].fam===k?' ★':''}`,()=>advLen(k)]),['Cancel',hide]])},
+  shop(){if(busy)return;busy=true;const ks=['energy','ribbon','potty',...(inv.digidex?[]:['digidex'])];
+    show(`<b>🛒 Shop</b> - Bits: ${bits}<br>${ks.map(k=>`${IT[k].n} (${PRICE[k]}): ${IT[k].d}`).join('<br>')}<br><i>${ACT.sm||''}</i>`,
+      [...ks.map(k=>[`Buy ${IT[k].n} - ${PRICE[k]} bits`,()=>{ACT.sm=bits>=PRICE[k]?(bits-=PRICE[k],addItem(k),'Bought '+IT[k].n+'!'):'Not enough bits.';save();hide();ACT.shop()}]),['Close',()=>{ACT.sm='';hide()}]])},
+  digidex(){busy=true;show(`<b>📖 Digidex</b><br>Every digimon in the cave, by egg group, with their evolution lines and requirements. It opens in a new tab.<br><a href="${DIGIDEX_URL}" target="_blank" rel="noopener" style="color:#10202c">${DIGIDEX_URL}</a>`,
+      [['Open Digidex',()=>{try{window.open(DIGIDEX_URL,'_blank','noopener')}catch(e){}}],['Close',hide]])},
+  bag(){if(busy)return;busy=true;
+    const keys=Object.keys(inv).filter(k=>inv[k]>0),lbl=k=>{const d=IT[k];return (GEARK.atk===k||GEARK.spd===k||GEARK.def===k)?(s.gear===k?'Unequip ':'Equip ')+d.n:(k==='ribbon'||k==='yribbon')?(s.ribbon===(k==='ribbon'?1:2)?'Remove ':'Wear ')+d.n:'Use '+d.n};
+    const btns=keys.filter(k=>IT[k]&&!IT[k].x).map(k=>[`${lbl(k)} (x${inv[k]})`,()=>{useItem(k);hide();ACT.bag()}]);if(inv.digidex>0)btns.unshift(['📖 Open Digidex',()=>{hide();ACT.digidex()}]);
+    const other=keys.filter(k=>!IT[k]||IT[k].x).map(k=>`${IT[k]?IT[k].n:k} x${inv[k]}`);
+    show(`<b>Bag</b> - Bits: ${bits}${s.gear?`<br>Equipped: ${IT[s.gear].n}`:''}${s.potty?`<br>Portapotty: ${s.potty} left`:''}${other.length?'<br>'+other.join('<br>'):''}${keys.length?'':'<br>(no items yet)'}<br><i>${s.log[s.log.length-1]||''}</i>`,[...btns,['Close',hide]])},
+  swap(){if(busy)return;const t=node().swap;if(!t){say('This digimon cannot swap forms.');return}
+    if(s.clk<s.swapUntil){say('Swap is cooling down ('+Math.ceil((s.swapUntil-s.clk)/60000)+' min).');return}
+    s.id=t;s.swapUntil=s.clk+5*60000;flashUntil=performance.now()+500;say('Swapped to '+TREE[t].name+'!')},
+  fuse(){if(busy)return;const fu=fusionFor(s);
+    if(!fu){say('Nothing to fuse with right now.');return}
+    const to=TREE[fu.f.to],acq=q=>ACQ.reduce((a,k)=>a+q.gain[k]+q.inh[k]+q.itm[k],0);
+    busy=true;show(`<b>Fuse?</b><br>${TREE[s.id].name}${fu.partner?` + ${TREE[fu.partner.id].name}`:` + ${IT[fu.f.item].n}`} -> <b>${to.name}</b><br>`+
+      (fu.partner?`The result keeps both pets' training stats (${acq(s)} + ${acq(fu.partner)} = ${acq(s)+acq(fu.partner)}) and adds their win/loss records (${s.tw}W ${s.tl}L + ${fu.partner.tw}W ${fu.partner.tl}L).<br>${TREE[fu.partner.id].name} will be absorbed, so this cannot be undone.`:`The ${IT[fu.f.item].n} is used up.`)+
+      `<br>Personality (${s.pers}), happiness and age stay those of the active digimon; the stage counters start fresh.`,
+      [['Fuse!',()=>{hide();const a=TREE[s.id],b=fu.partner?TREE[fu.partner.id]:null,r=doFusion(s,fu);busy=true;
+        setCtl([]);sc={k:'fuse',t:0,a,b,to:r.to,tot:r.tot,rec:r.rec,item:b?null:IT[fu.f.item].n,shown:0};save()}],['Cancel',hide]])},
+  fridge(){if(busy)return;s.fridge=!s.fridge;say(s.fridge?'In the fridge. Time stands still.':'Taken out of the fridge.')},
+  status(){if(busy)return;busy=true;const n=node(),left=Math.max(0,CFG.EVO_MIN[s.stage]-s.age),T=PK.reduce((a,k)=>a+s.pw[k],0)||1,
+    tx=(s.pw.aggressive*60+s.pw.cautious*10+s.pw.mischievous*110)/T,ty=(s.pw.aggressive*14+(s.pw.cautious+s.pw.mischievous)*86)/T;
+    show(`<b>${n.name}</b> - ${STAGES[s.stage]} · Family ${n.fam}${s.fridge?' 🧊':''}<br>Happiness: ${hearts(s.hap/25)}<br>Age in stage: ${fmtT(s.age)}${evoNote()}<br>
+    Hunger: ${hearts(s.hunger)}<br>Care mistakes: ${s.mist} (this stage ${s.tmist})<br>Sickness: ${s.sickN}/${CFG.DEATH_SICK} · Life: ${(s.life/1440).toFixed(1)} d · Gen ${s.gen}<br>Stats: ATK ${stat(s,'atk')} / DEF ${stat(s,'def')} / SPD ${stat(s,'spd')}<br>
+    Training: ATK ${s.tr.atk} / DEF ${s.tr.def} / SPD ${s.tr.spd}${tired()?' (TIRED)':` (${s.consec}/${tireAt()} in a row)`}<br>
+    Battles this stage: ${s.w}W ${s.l}L (total ${s.tw}W ${s.tl}L)<br>Moves: ${n.moves.map(m=>m.n).join(', ')||'none yet'}<br>
+    Personality: <b>${s.pers}</b>${s.plock?' (locked)':''}${evoHint(n)}
+    <svg viewBox="0 0 120 102" width="150" style="display:block;margin:4px auto"><polygon points="60,14 10,86 110,86" fill="#cfdcb8" stroke="#2b3320" stroke-width="2"/>
+    <text x="60" y="10" font-size="8" text-anchor="middle" fill="#2b3320">AGGRESSIVE</text><text x="2" y="99" font-size="8" fill="#2b3320">CAUTIOUS</text>
+    <text x="118" y="99" font-size="8" text-anchor="end" fill="#2b3320">MISCHIEVOUS</text><circle cx="${tx}" cy="${ty}" r="5" fill="#d22" stroke="#fff" stroke-width="1.5"/></svg>`,[['Close',hide]])},
+  train(){if(!can('fight'))return;
+    if(s.clk<s.noTrain){refuse('Refuses to train for '+Math.ceil((s.noTrain-s.clk)/60000)+' more min.');return}
+    busy=true;show('Train which stat?'+(tired()?'<br><b>Tired! Minigames are harder.</b>':''),
+      [['ATK - power punch',()=>trn('atk')],['DEF - block objects',()=>trn('def')],['SPD - sprint taps',()=>trn('spd')],['Cancel',hide]])},
+  tour(){if(!can('tour'))return;
+    if(tourDate===today()){say('Already entered a tournament today. Come back tomorrow!');return}
+    busy=true;show(`<b>${STAGES[s.stage]} Tournament</b><br>8 digimon, single elimination. Only ${STAGES[s.stage]} digimon compete.<br>Prize: ${500*(s.stage-1)} bits<br>Once per day.`,[['Enter',()=>{hide();busy=true;tourStart()}],['Cancel',hide]])},
+  battle(){
+    if(busy)return;const rk=pets.filter(p=>p.stage>=2&&!p.egg&&!p.dead&&!p.fridge);
+    const why=p=>{const k=s;s=p;const r=asleep()?'is sleeping':p.inj?'is injured':p.hunger<1?'is too hungry':'';s=k;return r};
+    const pick=m=>{hide();
+      if(rk.length>=2){busy=true;show('Choose battle type',[
+        ['⚔ Single battle (active pet)',()=>{hide();if(can('fight')){busy=true;startBattle(false,m)}}],
+        ['⚔⚔ Double battle (both pets)',()=>{hide();const w=rk.map(p=>why(p)&&TREE[p.id].name+' '+why(p)).filter(Boolean);
+          if(w.length)say(w[0]);else{busy=true;startBattle(true,m)}}],['Cancel',hide]])}
+      else if(can('fight')){busy=true;startBattle(false,m)}};
+    if(rk.length<2&&!can('fight'))return;
+    busy=true;show('Choose difficulty'+(s.stage<2?' (Baby II: easy only)':''),[['Easy',()=>pick(.2)],...(s.stage<2?[]:[['Medium',()=>pick(.5)],['Hard',()=>pick(1)]]),['Cancel',hide]])},
+  act(){if(!can())return;busy=true;show('Activities - bond with your pet',[['🥤 Shell game',()=>startAct('shell')],['🪢 Tug of war',()=>startAct('tug')],['🚦 Red light, Green light',()=>startAct('rl')],['Cancel',hide]])}
+};
+
+/* ===== TRAINING ===== */
+function trn(k){
+  hide();busy=true;const T=tired();
+  if(k==='atk'){sc={k,t:0,pos:0,dir:1,c:[],sp:T?TRN.atk.tsp:TRN.atk.sp,punch:0,a:0,v:0,T};
+    setCtl([['PUNCH!',act,1],['Cancel',endScene]])}
+  if(k==='def'){sc={k,t:0,objs:[],fx:[],next:.6,n:0,hits:0,blk:0,flinch:0,T};setCtl([['Cancel',endScene]])}
+  if(k==='spd'){sc={k,t:0,taps:[],n:0,bg:0,T,need:TRN.spd.need.map(x=>T?Math.ceil(x*TRN.spd.tmul):x)};setCtl([['TAP!',act,1],['Cancel',endScene]])}
+  sc.cd=3;   // 3-2-1 before the minigame starts
+}
+function act(){
+  if(!sc||sc.cd>0)return;
+  if(sc.k==='atk'&&sc.c.length<3){const p=sc.pos,z=p<.4?'g':p<.75?'y':'r';sc.c.push(z);sc.punch=.3;sc.v+=z==='r'?7:z==='y'?4.5:2.5;if(sc.c.length===3)sc.end=sc.t+1.1}
+  if(sc.k==='spd'&&sc.t<5){sc.n++;sc.taps.push(sc.t)}
+  if(sc.k==='tug')sc.p=Math.min(1,sc.p+.11);
+}
+cv.onpointerdown=e=>{
+  if(!sc||sc.k!=='def'||sc.cd>0)return;
+  const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*128/r.width,y=(e.clientY-r.top)*96/r.height;
+  let best=-1,bd=13;sc.objs.forEach((o,i)=>{const d=Math.hypot(o.x-x,o.y-y);if(d<bd){bd=d;best=i}});
+  if(best>=0){const o=sc.objs.splice(best,1)[0];sc.blk++;for(let i=0;i<6;i++)sc.fx.push({x:o.x,y:o.y,vx:rnd(-40,40),vy:rnd(-40,40),l:.4})}
+};
+function finTrain(gain){
+  const k=sc.k,T=sc.T;sc=null;setCtl([]);busy=true;
+  if(s.gear===GEARK[k])gain+=1;if(s.nextBonus){gain+=1;s.nextBonus=0}   // equipped training item / snack: +1 to the result
+  s.tr[k]+=gain;s.gain[k]+=gain;s.consec++;s.lastTr=s.clk;s.hAcc+=3;
+  s.hist.push(k);if(s.hist.length>4)s.hist.shift();   // repeated same-type training nudges personality (low impact)
+  if(s.hist.length>=3&&s.hist.slice(-3).every(x=>x===k))shiftP(PTOP[k],1.5+(s.hist.length===4&&s.hist.every(x=>x===k)?1:0));
+  let m=`${k.toUpperCase()} training done!<br><b>+${gain} ${k.toUpperCase()}</b>`;
+  if(T){s.tiredN++;if(s.tiredN>=CFG.TIRE_MISTAKE){mistake('overtrained');s.noTrain=s.clk+CFG.TRAIN_LOCK*60000;m+='<br>Exhausted! Refuses to train for 30 min.'}}
+  else if(s.consec===tireAt()){m+='<br>Your pet looks tired...';say('Your pet is tired.')}
+  say(`${k.toUpperCase()} +${gain}`);show(m,[['OK',hide]]);
+}
+function updTrain(dt){
+  const q=sc;if(q.cd>0){q.cd-=dt;return}q.t+=dt;
+  if(q.k==='atk'){
+    if(!q.end){q.pos+=q.dir*q.sp*dt;if(q.pos>=1){q.pos=1;q.dir=-1}if(q.pos<=0){q.pos=0;q.dir=1}}
+    q.punch=Math.max(0,q.punch-dt);q.v+=(-q.a*45-q.v*2.2)*dt;q.a+=q.v*dt*.1;
+    if(q.end&&q.t>q.end){const R=q.c.filter(x=>x==='r').length,G=q.c.filter(x=>x==='g').length,Y=q.c.filter(x=>x==='y').length;
+      finTrain(R===3?2:G>=2?0:G===1?1:(Y>=2||R>=1)?1:0)}   // no green and not all red -> +1
+  }
+  if(q.k==='def'){
+    const D=TRN.def,r=(4+node().stage*1.6)*1.7;
+    if(q.t<12&&q.t>=q.next){q.next+=q.T?D.tgap:D.gap;q.n++;
+      const a=rnd(0,6.283);q.objs.push({x:clamp(64+Math.cos(a)*90,-2,130),y:clamp(56+Math.sin(a)*70,-2,98)})}
+    const sp=q.T?D.tsp:D.sp;
+    q.objs=q.objs.filter(o=>{const dx=64-o.x,dy=56-o.y,d=Math.hypot(dx,dy);
+      if(d<r){q.hits++;q.flinch=.3;return false}o.x+=dx/d*sp*dt;o.y+=dy/d*sp*dt;return true});
+    q.fx.forEach(f=>{f.x+=f.vx*dt;f.y+=f.vy*dt;f.l-=dt});q.fx=q.fx.filter(f=>f.l>0);q.flinch=Math.max(0,q.flinch-dt);
+    if(q.t>=15){q.blk+=q.objs.length;finTrain(q.n&&q.hits===0?2:q.n&&q.blk/q.n>=.5?1:0)}
+  }
+  if(q.k==='spd'){
+    const rate=q.taps.filter(t=>t>q.t-1).length;q.v=(q.v||0)*.9+rate*.1*(q.T?TRN.spd.slow:1);q.bg+=q.v*dt*60;
+    if(q.t>=5)finTrain(q.n>=q.need[0]?2:q.n>=q.need[1]?1:0)
+  }
+}
+/* ===== BATTLE (single, or 2v2 double battle) ===== */
+const BSC=.55;   // fighter sprite scale inside the arena
+function fighter(nd,pet,k,pers,x,y,pl,st){   // st = {atk,def,spd} total stats
+  const f={nd,pet,pl,pers,x,y,max:40+nd.stage*18+st.def*3,sp:26+st.spd*.5+rnd(0,4),b:st.atk*.8,k,cd:rnd(.5,1),wind:0,dodge:0,dcd:0,fleeT:0,hitT:0,stun:0,cm:1,face:pl?1:-1,rad:(4+nd.stage*1.6)*2*BSC};
+  f.hp=f.max;return f;
+}
+function enemy(stage,mult,y){   // random species of the stage, random personality, random extra stats spread on top of its base (mult: easy .2 / medium .5 / hard 1)
+  const pool=Object.values(TREE).filter(x=>x.stage===stage),nd=pool[Math.floor(Math.random()*pool.length)];
+  const ex=Math.round(BASE_RANGE[stage][1]*mult*rnd(.7,1.3)),w=[rnd(.1,1),rnd(.1,1),rnd(.1,1)],t=w[0]+w[1]+w[2];
+  const st={atk:nd.base.atk+Math.round(ex*w[0]/t),def:nd.base.def+Math.round(ex*w[1]/t),spd:nd.base.spd+Math.round(ex*w[2]/t)};
+  return fighter(nd,null,1,PK[Math.floor(Math.random()*3)],106,y,0,st);
+}
+function startBattle(dbl,mult=.5,par=null,opp=null){
+  const mine=dbl?pets.filter(p=>p.stage>=2&&!p.egg&&!p.dead):[s],ys=dbl?[56,78]:[66];
+  const A=mine.map((p,i)=>fighter(TREE[p.id],p,1,p.pers,22,ys[i],1,{atk:stat(p,'atk'),def:stat(p,'def'),spd:stat(p,'spd')}));
+  const B=opp?[opp]:mine.map((p,i)=>enemy(p.stage,mult,ys[i]));
+  sc={k:'bat',t:0,A,B,all:[...A,...B],fl:[],pt:[],fx:[],shake:0,end:0,dbl,par};setCtl([]);
+}
+function burst(n,x,y,cols,sp,l,g){for(let i=0;i<n;i++){const a=rnd(0,6.283),v=rnd(.3,1)*sp;
+  sc.pt.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-sp*.3,g,l:rnd(l*.6,l),c:cols[Math.floor(Math.random()*cols.length)],z:Math.random()<.35?2:1})}}
+function hit(f,o){
+  const q=sc;f.cd=PERS[f.pers].cd;if(f.hp<=0||o.hp<=0)return;
+  if(o.dodge>0){q.fl.push({x:o.x,y:o.y-o.rad*1.4,t:'MISS',l:.7});burst(6,o.x,o.y+o.rad*.6,['#d8cba4','#bfb48e'],40,.4,0);o.cd=0;o.cm=o.cmv||1.6;return}   // dodge -> counter
+  const m=f.m,d=Math.round((m.p+f.b)*f.k*rnd(.8,1.2)*f.cm+f.nd.stage*2);f.cm=1;
+  o.hp=Math.max(0,o.hp-d);o.stun=.18;f.hitT=.25;o.x=clamp(o.x+f.face*4,8,120);
+  q.fl.push({x:o.x,y:o.y-o.rad*1.4,t:'-'+d,l:.7,w:1});
+  const big=d>=18;burst(big?16:9,o.x,o.y-o.rad*.2,['#fff','#ffd84a','#ff8a2a'],big?90:60,.5,140);q.fx.push({x:o.x,y:o.y-o.rad*.2,l:.14,s:big?7:5});
+  if(big)q.shake=.15;
+  if(o.hp<=0){burst(26,o.x,o.y,[o.nd.col,'#fff','#ffd84a'],95,.8,120);q.shake=.3;if((o.pl?q.A:q.B).every(x=>x.hp<=0))finBat()}
+}
+function finBat(){
+  const q=sc;if(q.end)return;q.end=1;
+  const avg=L=>L.reduce((a,f)=>a+Math.max(0,f.hp)/f.max,0)/L.length;
+  const win=q.B.every(f=>f.hp<=0)?true:q.A.every(f=>f.hp<=0)?false:avg(q.A)>avg(q.B);
+  const keep=s,lines=[];
+  q.A.forEach(f=>{s=f.pet;const hf=Math.max(0,f.hp)/f.max,pw=win;
+    if(!q.par)s.hunger=Math.max(0,s.hunger-1);
+    s.wh=pw&&hf>=.5?s.wh+1:0;s.ls=pw?0:s.ls+1;s.as=q.B.some(e=>e.pers==='aggressive')?s.as+1:0;   // personality shifts
+    if(s.wh>=3)shiftP('aggressive',Math.min(4,1.5+(s.wh-3)*.75));
+    if(s.as>=3)shiftP('mischievous',Math.min(4,1.5+(s.as-3)*.75));
+    if(s.ls>=2)shiftP('cautious',Math.min(4,1.5+(s.ls-2)*.75));else if(hf<.25)shiftP('cautious',1.5);
+    if(pw){s.w++;s.tw++;say('Won a battle!');lines.push(f.nd.name+' won!')}
+    else{s.l++;s.tl++;s.inj=true;s.injT=0;s.f.i=0;say('Lost a battle. Injured!');lines.push(f.nd.name+' is injured - heal it in the menu.')}});
+  s=keep;
+  if(q.par){setTimeout(()=>{sc=q.par;q.par.after(win)},1300);return}
+  setTimeout(()=>{show(`<b>${win?'Victory!':'Defeat...'}</b><br>${lines.join('<br>')}`,[['OK',()=>{endScene();hide()}]])},1100);
+}
+function updBat(dt){
+  const q=sc;q.t+=dt;q.shake=Math.max(0,q.shake-dt);
+  q.fl.forEach(f=>{f.l-=dt;f.y-=12*dt});q.fl=q.fl.filter(f=>f.l>0);
+  q.fx.forEach(f=>f.l-=dt);q.fx=q.fx.filter(f=>f.l>0);
+  q.pt.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=p.g*dt;p.l-=dt});q.pt=q.pt.filter(p=>p.l>0);
+  if(q.end)return;
+  if(q.t<.9)return;   // intro: the fighters size each other up
+  q.all.forEach(f=>{
+    if(q.end||f.hp<=0)return;
+    const foes=(f.pl?q.B:q.A).filter(x=>x.hp>0);if(!foes.length)return;
+    const ps=PERS[f.pers];f.cd-=dt;f.dodge-=dt;f.dcd-=dt;f.stun-=dt;f.hitT-=dt;
+    let o=foes[0],bd=1e9;foes.forEach(x=>{const dd=Math.hypot(x.x-f.x,x.y-f.y);if(dd<bd){bd=dd;o=x}});
+    const dx=o.x-f.x,dy=o.y-f.y,d=bd||1,rng=f.rad+o.rad+3;f.face=dx>=0?1:-1;
+    if(f.wind>0){f.wind-=dt;if(f.wind<=0)hit(f,o);return}
+    if(f.stun>0)return;
+    if(f.dodge>0){f.x=clamp(f.x-f.face*34*dt,8,120);f.y=clamp(f.y+f.dy*60*dt,38,88);return}
+    let mx=0,my=0,v=f.sp*ps.sp;
+    if(f.fleeT>0){f.fleeT-=dt;mx=-dx/d;my=-dy/d;f.face=dx>=0?-1:1}   // running away: face the way it runs
+    else if(ps.flee&&d<110&&Math.random()<((1-f.hp/f.max)*2+.3)*dt){f.fleeT=rnd(.7,1.4)}   // cautious: opens distance more as hp drops
+    else if(d>rng){mx=dx/d;my=dy/d+(f.pers==='mischievous'?Math.sin(q.t*4)*.7:0)}          // chase (mischievous weaves)
+    else if(f.pers==='mischievous')my=Math.sin(q.t*5);                                        // circles when close
+    (f.pl?q.A:q.B).forEach(x=>{if(x!==f&&x.hp>0){const ex=f.x-x.x,ey=f.y-x.y,ed=Math.hypot(ex,ey)||1;if(ed<f.rad+x.rad){mx+=ex/ed*.8;my+=ey/ed*.8}}});
+    f.x=clamp(f.x+mx*v*dt,8,120);f.y=clamp(f.y+my*v*dt,38,88);
+    if(d<=rng+2&&f.cd<=0){
+      if(Math.random()>ps.atk*(f.pers==='cautious'?.6+.4*f.hp/f.max:1))f.cd=.5;
+      else{f.wind=.28;f.m=f.nd.moves[Math.floor(Math.random()*f.nd.moves.length)]||mv('Tackle',6);
+        if(o.pers==='mischievous'&&o.dodge<=0&&o.dcd<=0&&Math.random()<DODGE[f.pers]*clamp(o.sp/f.sp,.5,1.5)){o.dodge=.4;o.dcd=1.5;o.cmv=CM[f.pers];o.dy=Math.random()<.5?-1:1}}}
+  });
+  if(!q.end&&q.t>40)finBat();
+}
+function drawBat(q){
+  cx.save();if(q.shake>0)cx.translate(Math.round(rnd(-2,2)),Math.round(rnd(-1,1)));
+  cx.fillStyle='#7f9470';cx.fillRect(-4,-4,136,30);
+  cx.fillStyle='#6a7f5c';for(let i=0;i<22;i++)cx.fillRect(i*6,14+(i%3)*2,3,3);    // crowd
+  cx.fillStyle='#b4c49a';cx.fillRect(-4,26,136,74);                                // arena floor
+  cx.strokeStyle='#a2b488';cx.lineWidth=1;cx.beginPath();
+  for(let i=-8;i<=8;i++){cx.moveTo(64+i*3,26);cx.lineTo(64+i*20,100)}
+  for(let k=1;k<7;k++){const y=26+Math.pow(k/7,1.7)*70;cx.moveTo(0,y);cx.lineTo(128,y)}
+  cx.stroke();cx.fillStyle='#8a9c74';cx.fillRect(-4,26,136,2);
+  q.all.filter(f=>f.hp>0).sort((a,b)=>a.y-b.y).forEach(f=>{
+    cx.fillStyle='rgba(40,50,30,.35)';cx.fillRect(Math.round(f.x-f.rad),Math.round(f.y+f.rad*.55),Math.round(f.rad*2),2);
+    const off=f.wind>0?f.face*4:0;
+    cx.save();cx.translate(f.x+off,f.y);cx.scale(BSC,BSC);blob(f.nd,0,0,{face:f.face,atk:f.wind>0,hit:f.hitT>0,alert:q.t<.9,hurt:f.stun>0,ribbon:f.pet?f.pet.ribbon:f.ribbon});cx.restore();
+    if(f.stun>0){cx.fillStyle='rgba(255,255,255,.55)';cx.fillRect(Math.round(f.x-f.rad*.6),Math.round(f.y-f.rad*.6),Math.round(f.rad*1.2),Math.round(f.rad*.6))}
+    if(f.pl){const ay=Math.round(f.y-f.rad-9),ax=Math.round(f.x);cx.fillStyle='#d22';cx.fillRect(ax-3,ay-5,7,2);cx.fillRect(ax-2,ay-3,5,2);cx.fillRect(ax-1,ay-1,3,2);cx.fillRect(ax,ay+1,1,1)}   // player arrow
+  });
+  q.fx.forEach(f=>{cx.fillStyle='#fff';cx.fillRect(f.x-f.s,f.y,f.s*2+1,1);cx.fillRect(f.x,f.y-f.s,1,f.s*2+1);cx.fillRect(f.x-1,f.y-1,3,3)});
+  q.pt.forEach(p=>{cx.fillStyle=p.c;cx.fillRect(Math.round(p.x),Math.round(p.y),p.z,p.z)});
+  q.fl.forEach(f=>txt(f.t,f.x-8,f.y,f.w?'#a00':'#225',9));
+  cx.restore();
+  cx.fillStyle='rgba(30,40,20,.45)';cx.fillRect(0,0,128,q.dbl?24:14);
+  [[q.A,2],[q.B,70]].forEach(([L,x])=>L.forEach((f,i)=>{const y=2+i*10;cx.fillStyle='#223';cx.fillRect(x-1,y+4,58,5);
+    cx.fillStyle=f.hp/f.max>.3?'#6c4':'#d33';cx.fillRect(x,y+5,56*Math.max(0,f.hp)/f.max,3);txt(f.nd.name.slice(0,12),x,y+3,'#fff',6)}));
+}
+
+/* ===== ACTIVITIES (bonding: happiness + personality, mid-high impact) ===== */
+const ACTS=['shell','tug','rl'];
+const MAZE=['################','#S..#......#...#','#.#.#.####.#.#.#','#.#...#..#...#.#','#.#####.##.###.#','#.......#......#','###.###.#.####.#','#...#...#.#....#','#.###.###.#.####','#.....#...#...E#','################'];
+const cell=(x,y)=>(MAZE[Math.floor(y/8)]||'')[Math.floor(x/8)]||'#';
+const wall=(x,y)=>[[-2.5,-2.5],[2.5,-2.5],[-2.5,2.5],[2.5,2.5]].some(([a,b])=>cell(x+a,y+b)==='#');
+const TUG_Z=.6;   // marker at/beyond this (near YOU) = full reward; closer to the digimon = half; all the way = nothing
+const SX=(q,i)=>14+i*100/(q.n-1);
+function startAct(k,par){
+  hide();busy=true;
+  if(k==='shell'){const mis=s.pers==='mischievous',n=mis?5:3;   // mischievous pets are harder to read
+    sc={k,t:0,ph:'show',n,swaps:mis?16:9,gap:mis?.3:.5,sw:0,tm:0,tgt:Math.floor(Math.random()*n),cups:[...Array(n)].map((_,i)=>({slot:i,x:0}))};
+    sc.cups.forEach((c,i)=>c.x=SX(sc,i))}
+  if(k==='tug')sc={k,t:0,p:0,pull:(.38+s.stage*.03)*(s.pers==='aggressive'?1.15:s.pers==='cautious'?.95:1)};
+  if(k==='rl')sc={k,t:0,x:12,y:12,ptr:null,green:true,tm:rnd(1.8,3),st:0,sk:0,gr:0,mv:false};
+  sc.par=par||null;
+  setCtl(par?(k==='tug'?[['PULL!',act,1]]:[]):(k==='tug'?[['PULL!',act,1],['Cancel',endScene]]:[['Cancel',endScene]]));
+}
+function actFin(res,t,hd,ok,k=1){   // t = personality to lean toward (or null), hd = happiness change, ok = success
+  if(sc&&sc.par){const par=sc.par;sc=par;setCtl([]);par.after(!!ok);return}   // adventure challenge: no personality/happiness effects
+  sc=null;setCtl([]);busy=true;s.hapIdle=0;
+  const a=8*k*(1+Math.min(s.actR,5)*.25);s.actR++;   // repeated activities shift faster
+  if(t)shiftP(t,a);if(hd)hap(hd);say('Activity: '+res);
+  show(`<b>${res}</b><br>${hd?`Happiness ${hd>0?'+':''}${hd}<br>`:''}${t?'Leans '+t:'No change'}`,[['OK',hide]]);
+}
+function updAct(dt){
+  const q=sc;q.t+=dt;
+  if(q.k==='shell'){
+    if(q.ph==='show'&&q.t>1.3)q.ph='shuf';
+    else if(q.ph==='shuf'){q.tm-=dt;if(q.tm<=0){if(q.sw>=q.swaps)q.ph='pick';else{q.sw++;q.tm=q.gap;
+      const a=Math.floor(Math.random()*q.n);let b;do b=Math.floor(Math.random()*q.n);while(b===a);
+      const A=q.cups[a],B=q.cups[b];[A.slot,B.slot]=[B.slot,A.slot]}}}
+    q.cups.forEach(c=>c.x+=(SX(q,c.slot)-c.x)*Math.min(1,dt/(q.gap*.3)));
+    if(q.ph==='res'&&q.t>q.rt){const win=q.g===q.tgt,mis=s.pers==='mischievous';
+      if(win){if(mis)actFin('Found it! (spoiled its fun)','aggressive',-8,1);else actFin('Found it!','mischievous',8,1)}
+      else{if(mis)actFin('Fooled you!','mischievous',8);else actFin('Wrong cup...',null,0)}}
+  }else if(q.k==='tug'){
+    q.p-=q.pull*dt*(1+.35*Math.sin(q.t*3.1));q.p=Math.min(q.p,1);
+    if(q.p>=1||q.p<=-1||q.t>=15){if(q.p<=-1)actFin('Your pet wins this one.',null,0);else if(q.p>=TUG_Z)actFin('You win the tug of war!','aggressive',10,1);else actFin('A decent effort, but too far from the goal.','aggressive',5,1,.5)}
+  }else if(q.k==='rl'){
+    q.tm-=dt;q.sk-=dt;q.gr-=dt;
+    if(q.tm<=0){q.green=!q.green;q.tm=q.green?rnd(1.6,3.2):rnd(1.1,2.2);q.gr=.3}
+    if(!q.green){if(q.mv&&q.sk<=0&&q.gr<=0){q.st++;q.sk=.9}}
+    else if(q.ptr){const dx=q.ptr.x-q.x,dy=q.ptr.y-q.y,d=Math.hypot(dx,dy);
+      if(d>1){const v=Math.min(d,46*dt)/d,nx=q.x+dx*v,ny=q.y+dy*v;if(!wall(nx,q.y))q.x=nx;if(!wall(q.x,ny))q.y=ny}}
+    q.mv=false;
+    if(cell(q.x,q.y)==='E')actFin('Made it through!','cautious',10,1);
+    else if(q.st>=3||q.t>45)actFin('Lost track of the lights...',null,0);
+  }
+}
+function drawAct(q){
+  const n=node(),mini=(x,y,z)=>{cx.save();cx.translate(x,y);cx.scale(z,z);blob(n,0,0,{});cx.restore()};
+  if(q.k==='shell'){
+    cx.fillStyle='#9aab80';cx.fillRect(0,66,128,30);
+    q.cups.forEach((c,i)=>{const up=(q.ph==='show'&&i===q.tgt)||(q.ph==='res'&&(i===q.tgt||i===q.g));
+      if(up&&i===q.tgt)mini(c.x,62,.3);
+      cx.fillStyle=q.ph==='res'&&i===q.g?'#c97a3a':'#a8642a';cx.fillRect(c.x-8,up?38:54,16,14)});
+    txt({show:'Watch the cup!',shuf:'Shuffling...',pick:'Pick a cup!',res:q.g===q.tgt?'Found it!':'Nope!'}[q.ph],4,10);
+  }else if(q.k==='tug'){
+    cx.fillStyle='#9aab80';cx.fillRect(0,66,128,30);cx.fillStyle='#6a4a2a';cx.fillRect(14,56,100,3);
+    cx.fillStyle='#4a4';cx.fillRect(14,50,Math.round((1-TUG_Z)*50),2);txt('GOAL',14,48,'#060',7);cx.fillStyle='#d33';cx.fillRect(64-q.p*50-2,52,5,11);cx.fillStyle='#223';cx.fillRect(8,50,6,14);
+    mini(106-q.p*8,56,.6);txt('YOU',4,44);txt(`PULL! ${Math.ceil(15-q.t)}s`,4,10);
+  }else{
+    cx.fillStyle=q.green?'#a9dca0':'#e68a7a';cx.fillRect(0,0,128,96);
+    MAZE.forEach((row,r)=>[...row].forEach((ch,c)=>{if(ch==='#'){cx.fillStyle='#3a4a30';cx.fillRect(c*8,r*8,8,8)}else if(ch==='E'){cx.fillStyle='#f0d040';cx.fillRect(c*8+1,r*8+1,6,6)}}));
+    cx.fillStyle=n.col;cx.fillRect(q.x-3,q.y-3,6,6);cx.fillStyle='#222';cx.fillRect(q.x-2,q.y-1,1,2);cx.fillRect(q.x+1,q.y-1,1,2);
+    txt(`${q.green?'GREEN - move':'RED - STOP!'}   strikes ${q.st}/3`,2,94,'#000');
+  }
+}
+const pt=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*128/r.width,y:(e.clientY-r.top)*96/r.height}};
+cv.addEventListener('pointerdown',e=>{const p=pt(e);if(!sc){if(!busy&&pets.length>1){ai=p.x<64?0:1;s=pets[ai]}return}
+  if(sc.k==='shell'&&sc.ph==='pick'){const i=sc.cups.findIndex(c=>Math.abs(c.x-p.x)<9&&p.y>36&&p.y<72);if(i>=0){sc.ph='res';sc.rt=sc.t+1.3;sc.g=i}}
+  if(sc.k==='rl')sc.ptr=p});
+cv.addEventListener('pointermove',e=>{if(!sc||sc.k!=='rl')return;const p=pt(e);
+  if(sc.ptr&&Math.hypot(p.x-sc.ptr.x,p.y-sc.ptr.y)>.6&&!sc.green)sc.mv=true;sc.ptr=p});
+
+/* ===== ADVENTURE ===== */
+const AREAS={
+  NSp:{n:'Nature Spirits',sky:'#a8d8f0',gr:'#7fbf5a',dk:'#5a9a3e',deco:'hills'},
+  DS:{n:'Deep Savers',sky:'#7fb8e8',gr:'#2f6fb5',dk:'#1f4f8f',deco:'waves'},
+  NSo:{n:'Nightmare Soldiers',sky:'#3a2f5a',gr:'#4a3f6a',dk:'#2f2548',deco:'moon'},
+  WG:{n:'Wind Guardians',sky:'#bfe6ff',gr:'#e8f4ff',dk:'#bcd8ee',deco:'clouds'},
+  ME:{n:'Metal Empire',sky:'#8a919a',gr:'#a8b0b8',dk:'#6a727a',deco:'grid'},
+  VB:{n:'Virus Busters',sky:'#fff3c4',gr:'#f6e49a',dk:'#e8cf6a',deco:'rays'},
+  DR:{n:"Dragon's Roar",sky:'#e8845a',gr:'#a8442c',dk:'#7a2e1e',deco:'rocks'},
+  JT:{n:'Jungle Troopers',sky:'#7fbf8a',gr:'#3f8f4a',dk:'#2a6a35',deco:'trees'},
+  DA:{n:'Dark Area',sky:'#1a1020',gr:'#3a1830',dk:'#220f1e',deco:'void'}};
+const AKEYS=Object.keys(AREAS);
+function advLen(k){show(`${AREAS[k].n}: how long?`,[['Short (5 min)',()=>advGo(k,5)],['Medium (15 min)',()=>advGo(k,15)],['Long (30 min)',()=>advGo(k,30)],['Back',()=>{hide();ACT.adv()}]])}
+function advGo(k,len){
+  hide();busy=true;s.adv={k,len};
+  const n=Math.max(2,Math.floor(len/2.2)),gap=(len*60-90)/n;   // events ~2 min apart, boss at the end
+  sc={k:'adv',area:k,len,t:0,total:len*60,evs:[...Array(n)].map((_,i)=>50+i*gap),ei:0,last:[],bg:0,fam:TREE[s.id].fam===k,state:'walk',anim:0,bitsGot:0,items:[]};
+  setCtl([['Retreat',advAbort]]);
+}
+function advAbort(){s.adv=null;endScene();say('Retreated from the adventure.')}
+const advBack=()=>setCtl([['Retreat',advAbort]]);
+const pickFriend=()=>{const l=Object.values(TREE).filter(x=>x.stage>=1&&x.stage<=s.stage);return l[Math.floor(Math.random()*l.length)]};
+function advEvent(){
+  const q=sc,p=q.t/q.total,w={wild:q.fam?30:45,friend:q.fam?45:30,chal:25};
+  if(s.inj)w.wild=0;
+  const L=q.last;if(L.length>=2&&L[L.length-1]===L[L.length-2])w[L[L.length-1]]=0;   // never 3 of the same event in a row
+  const r=Math.random()*(w.wild+w.friend+w.chal),t=r<w.wild?'wild':r<w.wild+w.friend?'friend':'chal';
+  q.last.push(t);
+  if(t==='wild'){q.state='fight';q.after=win=>{advBack();if(win){const b=Math.round(10+25*p);bits+=b;q.bitsGot+=b;hap(3);say(`Won a wild fight! +${b} bits`);if(Math.random()<.3){const cp=commonPool(q.area),k=cp[Math.floor(Math.random()*cp.length)];addItem(k);q.items.push(IT[k].n)}}q.state='walk'};startBattle(false,.1+.5*p,q)}
+  else if(t==='friend'){q.state='friend';q.anim=0;q.friend=pickFriend()}
+  else{const k=['shell','tug','rl'][Math.floor(Math.random()*3)];q.state='chal';
+    q.after=ok=>{advBack();if(ok){say('Challenge cleared!');q.state='friend';q.anim=0;q.friend=pickFriend()}else{say('Challenge failed. Keep walking.');q.state='walk'}};startAct(k,q)}
+}
+function advShop(){
+  const q=sc,a=q.area,cp=commonPool(a),done=()=>{panel.style.display='none';q.state='walk'};
+  q.state='wait';
+  if(q.fam&&Math.random()<.5){const k=cp[Math.floor(Math.random()*cp.length)];addItem(k);q.items.push(IT[k].n);hap(2);
+    show(`<b>A friendly digimon gives you a gift!</b><br>${IT[k].n} (free)`,[['Thanks!',done]]);return}
+  const offs=[...cp,'energy'].sort(()=>Math.random()-.5).slice(0,2);
+  show(`<b>A friendly digimon offers items</b><br>Bits: ${bits}`,[...offs.map(k=>[`Buy ${IT[k].n} (${PRICE[k]} bits)`,e=>{if(bits>=PRICE[k]){bits-=PRICE[k];addItem(k);q.items.push(IT[k].n);done()}else e.target.textContent='Not enough bits!'}]),['No thanks',done]]);
+}
+function advBoss(){
+  const q=sc,m={5:1,15:1.25,30:1.5}[q.len]||1;q.state='boss';   // hard battle, harder for longer adventures
+  q.after=win=>{setCtl([]);if(win){const b=50+q.len*3,gk=s.stage>=3?GEARMAP[q.area]:'energy';bits+=b;q.bitsGot+=b;addItem(gk);q.items.push(IT[gk].n);hap(10);s.stB=(s.stB||0)+1}q.ok=win;q.state='end';q.anim=0};
+  startBattle(false,m,q);
+}
+function advSummary(){
+  const q=sc;s.adv=null;if(q.fam)hap(10);
+  const L=[`<b>${q.ok?'Adventure complete!':'The adventure ended in defeat.'}</b>`,`Bits earned: ${q.bitsGot} (total ${bits})`];
+  if(q.items.length)L.push('Items: '+q.items.join(', '));if(q.fam)L.push('Happiness +10 (home area)');
+  sc=null;setCtl([]);busy=true;show(L.join('<br>'),[['OK',hide]]);
+}
+function updAdv(dt){
+  const q=sc;
+  if(q.state==='walk'){
+    q.t+=dt*(speed>1?10:1);q.bg+=dt*22;   // debug speed makes adventures 10x faster
+    if(q.t>=q.total){advBoss();return}
+    if(q.ei<q.evs.length&&q.t>=q.evs[q.ei]){q.ei++;advEvent()}
+  }else if(q.state==='friend'){q.anim+=dt;if(q.anim>3)advShop()}
+  else if(q.state==='end'){q.anim+=dt;if(q.anim>3.5)advSummary()}
+}
+function advBg(a,off){
+  const A=AREAS[a],o=off%64;
+  cx.fillStyle=A.sky;cx.fillRect(0,0,128,96);cx.fillStyle=A.gr;cx.fillRect(0,62,128,34);cx.fillStyle=A.dk;cx.fillRect(0,62,128,2);
+  for(let i=-1;i<3;i++){const x=Math.round(i*64-o);
+    switch(A.deco){
+      case 'hills':cx.fillStyle=A.dk;cx.fillRect(x+10,50,40,12);cx.fillRect(x+18,44,24,6);break;
+      case 'waves':cx.fillStyle='#bfe0ff';for(let j=0;j<4;j++)cx.fillRect(x+j*16,70+(j%2)*8,10,2);cx.fillRect(x+20,40,6,2);break;
+      case 'moon':cx.fillStyle='#f4efc0';cx.fillRect(x+36,14,10,10);cx.fillStyle=A.sky;cx.fillRect(x+40,13,8,8);cx.fillStyle='#fff';cx.fillRect(x+8,20,1,1);cx.fillRect(x+52,34,1,1);cx.fillRect(x+22,8,1,1);break;
+      case 'clouds':cx.fillStyle='#fff';cx.fillRect(x+8,16,22,6);cx.fillRect(x+14,12,12,4);cx.fillRect(x+40,30,18,5);break;
+      case 'grid':cx.fillStyle=A.dk;cx.fillRect(x,66,1,30);cx.fillRect(x+32,66,1,30);cx.fillRect(x+12,36,8,26);cx.fillRect(x+10,34,12,3);break;
+      case 'rays':cx.fillStyle='#fff';cx.fillRect(x+14,0,3,62);cx.fillRect(x+44,0,2,62);break;
+      case 'rocks':cx.fillStyle=A.dk;cx.fillRect(x+6,52,14,10);cx.fillRect(x+36,46,10,16);cx.fillStyle='#ffb347';cx.fillRect(x+30,84,16,3);break;
+      case 'trees':cx.fillStyle='#2a5a2f';cx.fillRect(x+12,30,16,32);cx.fillStyle='#4a2f1a';cx.fillRect(x+18,50,4,12);cx.fillStyle='#2a5a2f';cx.fillRect(x+44,38,12,24);break;
+      default:cx.fillStyle='#c0185a';cx.fillRect(x+20,40,2,22);cx.fillRect(x+46,28,2,34);cx.fillStyle='#6a1a5a';cx.fillRect(x+8,66,12,2)}
+  }
+}
+function drawAdv(q){
+  const n=node(),A=AREAS[q.area],mini=(nd,x,y,z,o)=>{cx.save();cx.translate(x,y);cx.scale(z,z);blob(nd,0,0,o||{});cx.restore()};
+  advBg(q.area,q.state==='walk'?q.bg:0);
+  if(q.state==='end'){const a=q.anim;
+    if(q.ok){mini(n,64,62-Math.abs(Math.sin(a*6))*14,.6,{happy:1});for(let i=0;i<6;i++){cx.fillStyle=['#fd5','#f66','#6df'][i%3];cx.fillRect(20+i*17,14+((a*30+i*13)%40),3,3)}txt('Success!',44,12,'#000',9)}
+    else{mini(n,64,66,.6,{sad:true,tired:true});cx.fillStyle='#667';cx.fillRect(48,8,32,8);cx.fillStyle='#8ac';for(let i=0;i<6;i++)cx.fillRect(50+i*5,18+((a*40+i*9)%36),1,3);txt('...',90,40,'#000',9)}
+  }else if(q.state==='friend'&&q.friend){const hop=Math.abs(Math.sin(q.anim*7))*8;
+    mini(n,44,62-hop,.6,{face:1,happy:1});mini(q.friend,84,62-hop*.8,.5,{face:-1,happy:1});cx.fillStyle='#e44';cx.fillRect(62,40-(q.anim*12)%16,4,4);txt('A new friend!',34,14,'#000',8)}
+  else mini(n,44,62+(Math.sin(q.t*8)>0?0:-2),.6,{face:1,ribbon:s.ribbon});
+  cx.fillStyle='#222';cx.fillRect(4,3,120,5);cx.fillStyle='#fd5';cx.fillRect(5,4,Math.min(118,118*q.t/q.total),3);
+  txt(A.n+(q.fam?' ★':''),4,93,'#000',7);txt(bits+' bits',92,93,'#000',7);
+}
+
+/* ===== TOURNAMENT (single elimination, 8 digimon, once per day) ===== */
+const today=()=>new Date().toDateString();
+const TOUR_ROUNDS=['Quarterfinal','Semifinal','Final'];
+function mkNpc(stage){   // species base stats + random extra training stats
+  const pool=Object.values(TREE).filter(x=>x.stage===stage),nd=pool[Math.floor(Math.random()*pool.length)];
+  const ex=Math.round(BASE_RANGE[stage][1]*rnd(.2,1.1)),w=[rnd(.1,1),rnd(.1,1),rnd(.1,1)],t=w[0]+w[1]+w[2];
+  const st={atk:nd.base.atk+Math.round(ex*w[0]/t),def:nd.base.def+Math.round(ex*w[1]/t),spd:nd.base.spd+Math.round(ex*w[2]/t)};
+  return {nd,st,pers:PK[Math.floor(Math.random()*3)],ribbon:0,pow:st.atk+st.def+st.spd};
+}
+const npcSim=(a,b)=>a.pow*rnd(.8,1.2)>=b.pow*rnd(.8,1.2)?a:b;   // NPC vs NPC matches are simulated instantly
+function tourStart(){
+  const stage=s.stage,st={atk:stat(s,'atk'),def:stat(s,'def'),spd:stat(s,'spd')},you={you:1,pet:s,nd:TREE[s.id],st,pers:s.pers,pow:st.atk+st.def+st.spd};
+  const npcs=[...Array(7)].map(()=>mkNpc(stage));
+  if(Math.random()<.1)npcs[Math.floor(Math.random()*7)].ribbon=1;   // 1 in 10 tournaments: one contestant wears a ribbon
+  npcs.splice(Math.floor(Math.random()*8),0,you);
+  tourDate=today();setCtl([]);
+  sc={k:'tour',stage,prize:500*(stage-1),bk:[npcs],r:0,nxt:[],yi:-1,msg:'',got:null,pet:s};
+  tourRound();
+}
+function tourRound(){
+  const q=sc,cur=q.bk[q.r];q.nxt=[];
+  for(let i=0;i<cur.length;i+=2){const a=cur[i],b=cur[i+1];
+    if(a.you||b.you){q.yi=i/2;q.nxt.push(null);q.foe=a.you?b:a}else q.nxt.push(npcSim(a,b))}
+  q.msg=`${TOUR_ROUNDS[q.r]}: YOU vs ${q.foe.nd.name.slice(0,10)}${q.foe.ribbon?' *':''}`;
+  say(q.msg+(q.foe.ribbon?' (wears a ribbon!)':''));
+  setCtl([['Fight!',tourFight],['Withdraw',()=>tourEnd(false,true)]]);
+}
+function tourFight(){
+  const q=sc,f=q.foe,y=66;setCtl([]);
+  const opp=fighter(f.nd,null,1,f.pers,106,y,0,f.st);opp.ribbon=f.ribbon;
+  q.after=win=>{
+    if(!win){tourEnd(false);return}
+    q.nxt[q.yi]=q.bk[q.r][q.yi*2].you?q.bk[q.r][q.yi*2]:q.bk[q.r][q.yi*2+1];
+    if(f.ribbon){addItem('yribbon');q.got='Yellow ribbon'}
+    q.bk.push(q.nxt);q.r++;
+    if(q.r>=3)tourEnd(true);else tourRound()};
+  startBattle(false,1,q,opp);
+}
+function tourEnd(win,quit){
+  const q=sc,L=[];sc=null;setCtl([]);busy=true;
+  if(win){bits+=q.prize;hap(5);s.stT=(s.stT||0)+1;L.push(`<b>Champion!</b> You won the ${STAGES[q.stage]} tournament.`,`Prize: ${q.prize} bits (total ${bits})`)}
+  else L.push(quit?'<b>You withdrew.</b>':`<b>Eliminated in the ${TOUR_ROUNDS[q.r]}.</b>`,quit?'':'Your pet is injured - heal it in the menu.');
+  if(q.got)L.push('You also won a '+q.got+'!');
+  show(L.filter(Boolean).join('<br>'),[['OK',hide]]);
+}
+function drawTour(q){
+  cx.fillStyle='#8fa27a';cx.fillRect(0,0,128,96);
+  txt('TOURNAMENT',4,8,'#223',8);txt('Prize '+q.prize,80,8,'#223',7);
+  const colX=[2,34,66,98],ys=[];
+  for(let c=0;c<4;c++){const n=8>>c,arr=q.bk[c]||(c===q.r+1?q.nxt:null);ys[c]=[];
+    for(let i=0;i<n;i++){const step=70/n,y=Math.round(14+step*i+step/2-4),e=arr&&arr[i];ys[c].push(y);
+      cx.fillStyle=e?(e.you?'#ffd23a':'#dfe8c9'):'#c4cfb0';cx.fillRect(colX[c],y,28,8);
+      if(e&&e.ribbon){cx.fillStyle='#ff7ab8';cx.fillRect(colX[c]+25,y-1,4,3)}
+      txt(e?(e.you?'YOU':e.nd.name.slice(0,4)):'?',colX[c]+2,y+6,'#223',6)}}
+  cx.fillStyle='#556';
+  for(let c=0;c<3;c++)for(let i=0;i<(8>>c);i+=2){const y1=ys[c][i]+4,y2=ys[c][i+1]+4,yn=ys[c+1][i/2]+4;
+    cx.fillRect(colX[c]+28,y1,2,1);cx.fillRect(colX[c]+29,y1,1,y2-y1+1);cx.fillRect(colX[c]+28,y2,2,1);cx.fillRect(colX[c]+29,yn,colX[c+1]-colX[c]-29,1)}
+  txt(q.msg||'',2,93,'#223',7);
+}
+
+/* ===== FUSION SCENE ===== */
+function updFuse(dt){const q=sc;q.t+=dt;if(q.t>5.2&&!q.shown){q.shown=1;sc=null;busy=true;
+  show(`<b>${q.to.name}</b> was born!<br>Combined training stats kept: +${q.tot}<br>Record: ${q.rec}`,[['OK',hide]])}}
+function drawFuse(q){
+  const t=q.t,e=Math.min(1,t/2.4),ease=e*e*(3-2*e);
+  cx.fillStyle='#a9ba90';cx.fillRect(0,0,128,96);cx.fillStyle='#b4c49a';cx.fillRect(0,60,128,36);
+  const hide=t>3.1,pulse=t>2.4&&t<3.3;
+  if(!hide){const lx=24+(64-24)*ease,rx=104-(104-64)*ease,jig=pulse?(Math.floor(t*30)%2?2:-2):0,bob=Math.sin(t*10)*2;
+    blob(q.a,lx+jig,62+bob,{face:1});
+    if(q.b)blob(q.b,rx-jig,62-bob,{face:-1});else{cx.fillStyle='#ffd23a';cx.fillRect(Math.round(rx)-4,52,8,12);cx.fillStyle='#fff';cx.fillRect(Math.round(rx)-1,48,2,18)}}   // key item
+  if(t>2.4&&t<3.3){const a=Math.min(1,(t-2.4)/.5);cx.fillStyle=`rgba(255,255,255,${a})`;cx.fillRect(0,0,128,96)}
+  if(t>=3.1){const k=Math.min(1,(t-3.1)/.6);blob(q.to,64,64-Math.sin(Math.min(1,(t-3.1)/1.2)*Math.PI)*6,{face:1,happy:1});
+    for(let i=0;i<14;i++){const a=i*6.283/14+t,r=Math.min(46,(t-3.1)*24);cx.fillStyle=['#fff','#ffd23a','#7fd0ff'][i%3];cx.fillRect(Math.round(64+Math.cos(a)*r),Math.round(44+Math.sin(a)*r*.7),2,2)}
+    if(t>3.4&&t<3.5+k){cx.fillStyle='rgba(255,255,255,.4)';cx.fillRect(0,0,128,96)}
+    txt(q.to.name,Math.max(2,64-q.to.name.length*2.6),14,'#223',8)}
+  else txt('Fusion!',44,14,'#223',9);
+}
+
+/* ===== RENDER ===== */
+const imgs={},hash=id=>[...id].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7);
+const SD=[32,48,48,48,64,64,64];   // on-screen sprite width per stage; frame size comes from the sheet itself (3 columns x 4 rows)
+const sheetImg=u=>imgs[u]||(imgs[u]=Object.assign(new Image(),{src:u}));
+// frames (row*3+col): 0/1 idle, 2 attack windup, 3 happy, 4/5 sleep, 6 refuse/meets enemy, 7 eat, 8 hurt, 9/10 injured (9 = sad/hungry), 11 landed a hit
+function drawSheet(im,n,x,y,o){
+  const fw=im.naturalWidth/3,fh=im.naturalHeight/4,S=SD[n.stage],H=S*fh/fw,tt=performance.now();
+  const fr=o.sleep?4+Math.floor(tt/700)%2:o.hit?11:o.atk?2:o.hurt?8:(o.refuse||o.alert)?6:o.eat?7:o.inj?9+Math.floor(tt/500)%2:o.sad?9:o.happy?3:Math.floor(tt/450)%2;
+  const dx=Math.round(x-S/2),dy=Math.round(y+(4+n.stage*1.6)*1.7-H),sx=(fr%3)*fw,sy=Math.floor(fr/3)*fh;
+  cx.imageSmoothingEnabled=false;cx.save();
+  if(o.face===1){cx.translate(dx+S,dy);cx.scale(-1,1);cx.drawImage(im,sx,sy,fw,fh,0,0,S,H)}else cx.drawImage(im,sx,sy,fw,fh,dx,dy,S,H);   // sheets face left
+  cx.restore();
+  if(o.ribbon){const hx=dx+Math.round(S*.4),hy=dy+Math.round(H*.1);cx.fillStyle=o.ribbon===2?'#ffd23a':'#ff7ab8';cx.fillRect(hx-5,hy,5,4);cx.fillRect(hx+2,hy,5,4);cx.fillStyle=o.ribbon===2?'#e0a800':'#e0459a';cx.fillRect(hx-1,hy+1,3,3)}
+  if(o.tired){cx.fillStyle='#4aa0e0';cx.fillRect(dx+S-6,dy+6,3,5);cx.fillRect(dx+S-5,dy+4,1,2)}
+  if(o.inj){const iy=Math.round(dy+H*.45);cx.fillStyle='#fff';cx.fillRect(dx+Math.round(S/2),iy,10,3);cx.fillStyle='#c33';cx.fillRect(dx+Math.round(S/2)+4,iy-3,3,9)}
+}
+function blob(n,x,y,o={}){
+  x=Math.round(x);y=Math.round(y);
+  if(n.sheet){const im=sheetImg(n.sheet);if(im.complete&&im.naturalWidth){drawSheet(im,n,x,y,o);return}}
+  if(n.spr){let im=imgs[n.id];if(!im){im=imgs[n.id]=new Image();im.src=n.spr}if(im.complete){cx.drawImage(im,x-32,y-48,64,64);return}}
+  const r=4+n.stage*1.6,h=hash(n.id)&3,col=o.inj?'#b86a6a':n.col,f=o.face||1;
+  cx.fillStyle=col;
+  for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++)if(dx*dx/(r*r)+dy*dy/(r*r*.7)<=1)cx.fillRect(Math.round(x+dx*2),Math.round(y+dy*2),2,2);
+  const t=Math.round(y-r*1.4*2);cx.fillStyle=col;
+  if(n.stage>=2){if(h===0){cx.fillRect(x-r*1.2,t,4,8);cx.fillRect(x+r*.8,t,4,8)}else if(h===1)cx.fillRect(x-2,t-4,4,8);
+    else if(h===2){for(let i=-2;i<=2;i++)cx.fillRect(x+i*5,t+Math.abs(i)*2,3,6)}else{cx.fillRect(x-r*2-4,y-4,5,10);cx.fillRect(x+r*2,y-4,5,10)}}
+  if(n.stage>=5){cx.fillStyle='#f0d040';cx.fillRect(x-6,t-8,12,3);cx.fillRect(x-6,t-12,3,4);cx.fillRect(x+3,t-12,3,4)}
+  cx.fillStyle='#222';const ey=y-r*.5,ex=f*2;
+  if(o.sleep){cx.fillRect(x-r*.9-2,ey+2,5,2);cx.fillRect(x+r*.9-3,ey+2,5,2)}else{cx.fillRect(x-r*.9-2+ex,ey,3,4);cx.fillRect(x+r*.9-1+ex,ey,3,4)}
+  if(o.eat)cx.fillRect(x-3,y+r*.5,7,4);else if(o.sad)cx.fillRect(x-3,y+r*.6+2,7,2);
+  if(o.ribbon){const hy=Math.round(y-r*1.7);cx.fillStyle=o.ribbon===2?'#ffd23a':'#ff7ab8';cx.fillRect(x-6,hy,5,4);cx.fillRect(x+2,hy,5,4);cx.fillStyle=o.ribbon===2?'#e0a800':'#e0459a';cx.fillRect(x-1,hy+1,3,3)}
+  if(o.inj){cx.fillStyle='#fff';cx.fillRect(x+r*.4,t+8,10,3);cx.fillStyle='#c33';cx.fillRect(x+r*.4+4,t+5,3,9)}
+  if(o.tired){cx.fillStyle='#4aa0e0';cx.fillRect(x+r*1.3,t+10,3,5);cx.fillRect(x+r*1.3+1,t+8,1,2)}
+}
+const txt=(t,x,y,c='#223',sz=8)=>{cx.fillStyle=c;cx.font=sz+'px monospace';cx.fillText(t,x,y)};
+let px=64,lastFr=-1;
+const PX=[],FACE=[];
+function drawEgg(x,y,fr,p){
+  x=Math.round(x+(fr%2?1:-1)*(p.eggT<1?2:1));
+  const E=EGGS[p.grp||'dragon'],eim=E&&E.sheet?sheetImg(E.sheet):null;
+  if(eim&&eim.complete&&eim.naturalWidth){const f=p.eggT<1?2:(fr%2),S=48;cx.imageSmoothingEnabled=false;cx.drawImage(eim,f*16,0,16,16,x-S/2,y+12-S,S,S);txt('hatches in '+Math.ceil(p.eggT)+'m',x-26,y+24);return}
+  for(let dy=-12;dy<=12;dy++){const w=Math.round(9*Math.sqrt(1-(dy/12)**2)*(dy>0?1:.85));cx.fillStyle='#f2ead0';cx.fillRect(x-w,y+dy,w*2,1)}
+  cx.fillStyle='#d8c898';cx.fillRect(x-4,y-4,3,3);cx.fillRect(x+2,y+2,3,3);cx.fillRect(x-2,y+6,2,2);
+  if(p.eggT<2){cx.fillStyle='#555';cx.fillRect(x-2,y-8,2,2);cx.fillRect(x,y-6,2,2);cx.fillRect(x-2,y-4,2,2)}
+  txt('hatches in '+Math.ceil(p.eggT)+'m',x-26,y+24);
+}
+function drawFridge(x,y){x=Math.round(x);
+  cx.fillStyle='#dfe8ea';cx.fillRect(x-11,y-22,22,44);cx.fillStyle='#b8c6ca';cx.fillRect(x-11,y-6,22,2);
+  cx.fillStyle='#778';cx.fillRect(x+6,y-18,2,8);cx.fillRect(x+6,y-2,2,10);
+  cx.fillStyle='#8fd0f0';cx.fillRect(x-6,y-18,1,8);cx.fillRect(x-9.5,y-14,8,1);cx.fillRect(x-8,y-16,1,1);cx.fillRect(x-4,y-12,1,1);   // snowflake
+  cx.fillStyle='#223';cx.fillRect(x-11,y+22,4,2);cx.fillRect(x+7,y+22,4,2);txt('frozen',x-12,y+34);
+}
+/* Two pets: normally only the active one is shown (arrow button swaps); every so often both walk to the middle and play together. */
+let meetT0=0,meetNext=performance.now()+20000+Math.random()*25000;
+function meetOk(){return pets.length>1&&pets.every(p=>{const k=s;s=p;const a=!p.egg&&!p.fridge&&p.lights&&!asleep()&&!p.inj;s=k;return a})}
+function meetStep(T){
+  if(meetT0){if(T-meetT0>8000||!meetOk()){meetT0=0;meetNext=T+30000+Math.random()*40000;return false}return true}
+  if(T>=meetNext&&meetOk()&&!busy&&panel.style.display!=='block'&&mnu.style.display!=='block'){meetT0=T;return true}
+  if(T>=meetNext)meetNext=T+5000;return false}
+function drawMeet(T,fr){
+  const keep=s,t=(T-meetT0)/1000,k=t<1.5?t/1.5:t>6.5?1-(t-6.5)/1.5:1,ph=Math.floor(T/450)%4,lead=ai;
+  const spots=[[26+18*k,1],[102-18*k,-1]];   // [x, facing]: left pet faces right, right pet faces left
+  [0,1].forEach(side=>{const p=pets[side?(lead+1)%pets.length:lead];s=p;const n=TREE[p.id];let [x,face]=spots[side],y=60;
+    const mid=k===1&&t>1.5&&t<6.5;
+    let o={face,tired:false,ribbon:p.ribbon};
+    if(mid){const my=ph%2===side;   // take turns hopping, with a little tap in between
+      if(my){y-=5;o.happy=true}else if(ph===2&&side===0){x+=6;o.atk=true}else if(ph===3&&side===1){o.hurt=false;o.happy=true}}
+    blob(n,x,y,o)});
+  if(k===1){const hy=22-(Math.floor(T/300)%3)*2;cx.fillStyle='#d44a7a';const hx=64;   // floating heart
+    cx.fillRect(hx-4,hy,3,3);cx.fillRect(hx+1,hy,3,3);cx.fillRect(hx-5,hy+2,10,3);cx.fillRect(hx-3,hy+5,6,2);cx.fillRect(hx-1,hy+7,2,2)}
+  s=keep;
+  if(T<flashUntil){cx.fillStyle=fr%2?'rgba(255,255,255,.7)':'rgba(0,0,0,.2)';cx.fillRect(0,0,128,96)}
+}
+function drawIdle(T,fr){
+  const two=false,tick=fr!==lastFr;if(tick)lastFr=fr;const keep=s;
+  if(pets.length>1&&meetStep(T)){drawMeet(T,fr);return}
+  pets.forEach((p,i)=>{if(i!==ai)return;
+    s=p;const n=TREE[p.id],sl=asleep(),x0=two?i*64:0,w=two?64:128,mid=x0+w/2;
+    if(tick&&!sl&&!p.egg){const ox=PX[i]||mid,nx=clamp(ox+(Math.random()<.5?-6:6),two?x0+20:34,two?x0+44:80);if(nx!==ox)FACE[i]=nx>ox?1:-1;PX[i]=nx}   // sprites face left; mirror when walking right
+    const X=sl||p.egg?mid:(PX[i]||mid);
+    if(p.fridge)drawFridge(mid,60);else if(p.egg)drawEgg(X,60,fr,p);
+    else blob(n,X,60+(sl||fr%2?0:-2),{sleep:sl,inj:p.inj,ribbon:p.ribbon,face:FACE[i]||-1,refuse:i===ai&&T<refuseUntil,eat:T<eatUntil&&fr%2&&i===ai,sad:p.hunger===0&&!sl,tired:tired()});
+    cx.fillStyle='#5a3a1a';const pxp=two?(i?116:4):104;
+    for(let j=0;j<p.poops;j++){const y=86-j*9;cx.fillRect(pxp,y+3,10,5);cx.fillRect(pxp+2,y,6,4);cx.fillRect(pxp+4,y-3,2,3)}
+    if(p.potty>0){const ox=two?(i?96:18):86;cx.fillStyle='#3a7bd5';cx.fillRect(ox,64,14,24);cx.fillStyle='#bcd8ff';cx.fillRect(ox+3,67,8,7);cx.fillStyle='#223';cx.fillRect(ox+10,78,2,2);txt(''+p.potty,ox+4,62,'#223',8)}
+    if(!p.egg&&!p.fridge){
+      if(sl)txt('z z Z',x0+w-54,26);
+      if(p.hunger===0&&!sl)txt('hungry!',x0+4,10);
+      if(p.inj)txt('+injured',x0+4,22,'#a22');
+      if(isNight()&&p.lights)txt('!',x0+w-10,10,'#c22',12)}
+    if(!p.lights){cx.fillStyle='rgba(10,15,40,.6)';cx.fillRect(x0,0,w,96)}
+    if(two&&i===ai){cx.fillStyle='#e8a000';cx.fillRect(mid-4,2,9,3);cx.fillRect(mid-2,5,5,2);cx.fillRect(mid-1,7,3,2)}   // active pet marker
+  });
+  s=keep;if(two){cx.fillStyle='#8a9a70';cx.fillRect(64,0,1,96)}
+  if(T<flashUntil){cx.fillStyle=fr%2?'rgba(255,255,255,.7)':'rgba(0,0,0,.2)';cx.fillRect(0,0,128,96)}
+}
+function draw(){
+  const T=performance.now(),fr=Math.floor(T/350),n=node();
+  cx.clearRect(0,0,128,96);
+  if(sc){
+    const q=sc;
+    if(q.k==='atk'){
+      cx.fillStyle='#9aab80';cx.fillRect(0,78,128,18);
+      const bx=100+Math.sin(q.a)*34,by=14+Math.cos(q.a)*34;cx.fillStyle='#555';cx.fillRect(100,0,1,14);
+      cx.beginPath();cx.strokeStyle='#555';cx.moveTo(100,14);cx.lineTo(bx,by);cx.stroke();cx.fillStyle='#8a4a2a';cx.fillRect(bx-7,by,14,24);
+      blob(n,46+(q.punch>0?14:0),64,{tired:q.T,face:1});
+      if(q.punch>0){cx.fillStyle='#fff';cx.fillRect(66,60,6,3)}
+      cx.fillStyle='#4a4';cx.fillRect(14,6,40,7);cx.fillStyle='#ec3';cx.fillRect(54,6,30,7);cx.fillStyle='#d33';cx.fillRect(84,6,30,7);
+      cx.fillStyle='#000';cx.fillRect(14+q.pos*100-1,3,3,13);
+      q.c.forEach((z,i)=>{cx.fillStyle=z==='r'?'#d33':z==='y'?'#ec3':'#4a4';cx.fillRect(48+i*12,20,9,9)});
+      txt(q.T?'TIRED - fast!':'ATK: stop on red!',4,92);
+    }else if(q.k==='def'){
+      cx.fillStyle='#9aab80';cx.fillRect(0,80,128,16);
+      blob(n,64+(q.flinch>0?(Math.random()<.5?-2:2):0),56,{inj:q.flinch>0,tired:q.T,sad:q.flinch>0});
+      q.objs.forEach(o=>{cx.fillStyle='#444';cx.fillRect(o.x-4,o.y-4,8,8);cx.fillStyle='#999';cx.fillRect(o.x-2,o.y-2,3,3)});
+      q.fx.forEach(f=>{cx.fillStyle='#fff';cx.fillRect(f.x,f.y,2,2)});
+      cx.fillStyle='#4a4';cx.fillRect(4,4,120*(1-q.t/15),3);txt(`blocked ${q.blk}  hit ${q.hits}`,4,92);
+    }else if(q.k==='spd'){
+      cx.fillStyle='#8aa86a';cx.fillRect(0,64,128,32);
+      for(let i=-1;i<8;i++){const x=((i*20-q.bg)%160+160)%160-20;cx.fillStyle='#7a9a5a';cx.fillRect(x,70,10,3);cx.fillStyle='#6a8a4a';cx.fillRect(x+6,84,10,3)}
+      const sp=q.v||0,bob=Math.floor(q.t*(4+sp*3))%2?-3:0;
+      for(let i=0;i<Math.min(4,sp);i++){cx.fillStyle='#fff';cx.fillRect(22-i*8,50+i*6,7,1)}
+      blob(n,58,48+bob+(q.T?5:0),{tired:q.T,face:1});
+      cx.fillStyle='#4a4';cx.fillRect(4,4,120*(1-q.t/5),3);
+      txt(`taps ${q.n}  goal ${q.need[0]} (+1: ${q.need[1]})`,4,92);
+    }else{
+      if(ACTS.includes(q.k))drawAct(q);else if(q.k==='adv')drawAdv(q);else if(q.k==='tour')drawTour(q);else if(q.k==='fuse')drawFuse(q);else drawBat(q);
+    }
+  }else drawIdle(T,fr);
+  if(sc&&sc.cd>0){cx.fillStyle='rgba(0,0,0,.4)';cx.fillRect(0,0,128,96);txt(String(Math.ceil(sc.cd)),50,62,'#fff',38);txt('Get ready!',40,20,'#fff',9)}
+  $('h1').textContent=s.egg?`Egg · ${Math.ceil(s.eggT)} min`:`🍖 ${hearts(s.hunger)}`;
+  $('h2').textContent=s.egg?'':`😊 ${hearts(s.hap/25)}`;
+  $('tick').textContent=(note&&performance.now()-noteT<8000)?note:(s.log[s.log.length-1]||'');
+}
+let lt=performance.now();
+setInterval(()=>{const t=performance.now(),dt=Math.min(.06,(t-lt)/1000);lt=t;
+  if(sc){if(sc.k==='bat')updBat(dt);else if(sc.k==='adv')updAdv(dt);else if(sc.k==='tour'){}else if(sc.k==='fuse')updFuse(dt);else if(ACTS.includes(sc.k))updAct(dt);else updTrain(dt)}draw()},40);
+/* Attention alerts: warn BEFORE a care mistake happens (hunger <= 1 heart, any poop, asleep with lights on, injured). Shown as a badge on the minimized egg. */
+function needs(){const out=[];pets.forEach((p,i)=>{if(p.dead||p.egg||p.fridge||p.adv)return;const k=s;s=p;let sl=false,nt=false;try{sl=asleep();nt=isNight()}catch(e){}s=k;
+  const nm=pets.length>1?'Pet '+(i+1)+': ':'',w=[];
+  if(p.hunger<=1)w.push(p.hunger<1?'starving':'getting hungry');
+  if(p.poops>=1)w.push(p.poops>=2?'lots of poop':'needs cleaning');
+  if(nt&&p.lights&&sl)w.push('lights on while asleep');
+  if(p.inj)w.push('injured');
+  if(w.length)out.push(nm+w.join(', '))});return out}
+let lastNeeds=0;
+function updAlert(){let n=[];try{n=needs()}catch(e){}const d=$('dot'),b=$('bdg');
+  d.classList.toggle('alert',n.length>0);b.textContent=n.length>1?String(n.length):'!';
+  d.title=n.length?'Needs attention - '+n.join(' | ')+' (click to open)':'Click to bring the pet back';
+  if(n.length>lastNeeds&&document.documentElement.classList.contains('mini'))beep();   // new need appeared while minimized
+  lastNeeds=n.length;
+  const base=document.title.replace(/^\(!\) /,'');document.title=n.length?'(!) '+base:base;
+}
+setInterval(()=>{loop(60);if(deaths.length&&!busy&&!sc){busy=true;show(deaths.shift(),[['OK',hide]])}save();updAlert()},1000);
+
+const MENU=[['Combat','⚔',[['⚔ Battle','battle'],['🏆 Tournament','tour'],['🗺 Adventure','adv']]],
+  ['Care','🍖',[['🍖 Feed','feed'],['💊 Heal','heal'],['🧹 Clean','clean'],['💡 Lights','lights']]],
+  ['Raise','🏋',[['🏋 Train','train'],['🎮 Activities','act'],['📊 Stats','status']]],
+  ['Tamer','🎒',[['🎒 Bag','bag'],['🧊 Fridge','fridge'],['🛒 Shop','shop'],['🔁 Swap','swap'],['🧬 Fuse','fuse'],['🥚 New egg','@egg'],['🔀 Switch pet','@sw']]]];
+const mnu=$('mnu'),pages={};let openPg=null;
+const closeMenu=()=>{mnu.style.display='none';openPg=null;document.querySelectorAll('.rb.on').forEach(b=>b.classList.remove('on'))};
+const openMenu=(name,btn)=>{if(openPg===name){closeMenu();return}
+  if(busy||sc||panel.style.display==='block')return;closeMenu();
+  mnu.innerHTML='';mnu.appendChild(pages[name]);pages[name].style.display='';mnu.style.display='block';openPg=name;if(btn)btn.classList.add('on')};
+MENU.forEach(([name,ic,items])=>{
+  const pg=document.createElement('div');pg.innerHTML=`<div class="mt"><span>${name}</span></div>`;const g=document.createElement('div');g.className='mg';pg.appendChild(g);
+  items.forEach(([t,k])=>{if(k[0]==='@'){const b=document.createElement('button');b.id=k.slice(1);R[b.id]=b;b.textContent=t;b.disabled=true;b.className='cl';g.appendChild(b);return}
+    const b=mkBtn(t,()=>{const free=['status','fridge','bag','shop','desk'].includes(k);
+      if(s.fridge&&!free)say('In the fridge. Take it out first.');else if(s.egg&&!free)say('Still an egg...');else ACT[k]();save()});b.className='cl';MB[k]=b;g.appendChild(b)});
+  const bk=mkBtn('◀ Back',closeMenu);bk.className='back';g.appendChild(bk);pages[name]=pg;
+  const rb=document.createElement('button');rb.className='rb';rb.innerHTML=`<small>${name}</small>`;rb.title=name;rb.onclick=()=>openMenu(name,rb);$('mb').appendChild(rb)});
+MB.swap.title='Unlocks for certain digimon';MB.fuse.title='Unlocks when a fusion partner is available';
+mnu.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('button.cl'))closeMenu()});
+// Debug page: only the author gets the button (admin probe on the shared db, or a local dev flag).
+pages.Debug=$('dbgpage');
+$('dbgb').onclick=()=>openMenu('Debug',$('dbgb'));
+if(window.PP_CHANNEL==='dev'){$('dbgb').style.display='';document.querySelector('.mini').classList.add('wrap')}   // Debug exists only in the Dev app
+document.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>speed=+b.dataset.sp);
+const spkey='pixelpet.sprites';let SPR={};try{SPR=JSON.parse(localStorage.getItem(spkey)||'{}')}catch(e){}
+const nz=t=>t.toLowerCase().replace(/[^a-z0-9]/g,'').replace(/(.)\1+/g,'$1');   // 'Tyrannomon.png' ~ 'Tyranomon'
+/* Shared sprite pack: the author uploads sprite sheets from inside the page (Load sprites -> Publish sprite pack). The sheets are stored as artifact assets
+   and the species->asset id manifest is saved in the shared db, so every viewer gets the sprites without loading anything. Ids only; no image data lives in this file.
+   Visitors who are not signed in cannot read the db: paste the published manifest into EMBED_PACK to cover them too. Local sprites (this browser) override the pack. */
+const EMBED_PACK={"aerov":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAABABAMAAACuDul1AAAALVBMVEUZRaW1AACUlpQ6AACtsv9rbWvvAAAIBCEAAAD////e2969ur1SQb2Miv+MAACl8yJ+AAAAD3RSTlP//////////wD///////9r6D0cAAAE2klEQVR42m2UX2xTVRzHv+fc222FrTun2yDDJb1rN80g2WoLGCd1QzYfzJa04B54ci66B110gcSJvmhiAiSCHUT5E5dO44uJIgSND7ZJB4OR0I67TDQjcL3MAQq4e7Y5urHee3zYIEj4vvxy8vs9/HI++fzIPkgBgDAsx+JSAIBq8fmOpanC81gegGK5OnBiaw9VrFe2V4ycYxbmOzqUlpN2qJpXt/fEqB1anRly9QnFin5e3d4ToyI/NMaijFJx4YfmwsC7doinkizKHMNYuobjgvQB/vJ16zZ3aYDauOpI6Xd4uaZxbR1l4Y3+hs4C3TEM2K6BBGkG8tP7dZVkUWAc7JcsQBi9ubyyIkicgrvaenf5GMlmzlRNTOhwDER2+RiFdWCERjED7moL5vxxWdDdMhgFUWUw13vE65hSHCpH7S1NhPn9euqYFCzuZlyPzgVzvf1nNUayyTOC61FK0pX9m1LNICzuLiNcB16qbk01g0o6xk2qnipOV/Y7+SyRdIibVD1FPiBb0tDAxkm+JW+Cja+8SR9ASgUeDSkVgMoBgOP/4YD6gMPDnoQACOgDDhCWZVlCQMxf7lB+SChN93Z4i6q6Y4UL7c+sV26TwqOfpIfeuD9O7dDY6hIWZXAxVFwuTAC5j4FeUCryJ0/jLXEb7zMQAG+y3GesBNQxTNiugURBDHv+kQCwh82ej4OycMgfuAkg1w+tc1HHBqx6SkJXWo2bU1tGL568eHnTzhMVv10omqqYvlK/8agK/m9bcD+Ns2ASgSwYyVM66XgYldaBEdRqGtLwpvAakdrWqk+dghmyp34njps+g9Jgxm+AyKC+WGcAdJmDxyT5jN/RNB/Vnz/maJpG9orQDM84itS8wqPKkrQW+MOjyhI6p45WF2v+BqVsjCs6Tytlaa7oPE368OSo/DEvsFIpIC3LsizFWv7+B5U+7oUd0nisvSemNN3bcb+mvDtGi5w/J2pnVVok17xnL3ClMRRor/HNqtKySh1f5O0Gy5q/tbZxmFKR/JCgN8GSSROuAbBg0Jwr+EJSxzAx5xoAaQZwZ7FTCFGf17drKgvYs/bMYqcFAKf9Hh0Q1LrLKMnq5rZzUUadKU2VEGCM4YXrH1GwjrVJt2fGKehChFzXoOu/qufsKJUi0ouqb3wIh2oS7XaahTc2X9UI1Nlgzk3Oah6WBcIuM4gs8DRvMCll8XgZYTpB5WFlSSMEdYfy0AktTldyJz8KSf+O22tahKRXvgp83yKU55QbG1QwbZJGLt26ZLO7JDJiVNtFj/IgzHrcj0e8sLgUAk/w4+G9eujHCjA7VM2+XubxKndXdcdy7vkdGya2HVxf5Pz+jj27W2kM+QHXAl9aGZCWVTvq272gvFhkhH/0NQ47IT9bcM2qqPJcLfeTJuoYZlJ1xUFF8lQxBqGYg6liSEFZOFSany5JOIaZH3Z1Jhbwy8/6jMZUkoXa9dOEPhggHnO6BBVzSwTMm1bBWoeTx+JxnoXalfpWH7QPIiQzvWSfdSh3bNJ3jcvWYfdiXao0AJ6v/VKqMphzq23jRIpI7vimyQYzC7jWgFGweNwGx1xzzq24xtg8Kg+/jiZC9oqQ8GZAJOoWvRkQSUnQ9tKUslm5EVbBtDvK9LMqmHaXREb+ktPak/wgpQL4D8MRMFZmxda5AAAAAElFTkSuQmCC","agumon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAABABAMAAACuDul1AAAAIVBMVEX/1yG1lgjWthD354z38/cZnkIQdSml37UAAAAAAAAZFACBdX9OAAAAC3RSTlP///////////8A//RpEw0AAAMISURBVHjalZTPixtlHMY/3zdDTCO07/RSCCwTQbEUBE/iTW8twoqnkR5cs16yXSjt7MGshbrppewcwi4VZIMgJsq2Dh569U+wGEnx4HZPxYORgM6rwpANLa+H+ZXt2oMvDM88X74wMM/7eaTPieNiDU7+sjAOn063cECuNCdbxaaE/PL5qjYK9KtXJxqQK2EAtnP16RRQuOFoChQL8dyOJUDJ7ZEdS0C5QGMfUNwYzvcBCbMF0QA4NmmBdwSd2cq+Aqo+eEco5lF01uxgkxXwIPcKS/v0nXKQ+8qy3Kv8Ot1/G0614y8qMzKvoAXrGqTr1XsBuVdYs3Huek1DExqa3DtIdXP36APAV9cuf6hN5hV1pc3ddwbU1Xb/7qVB7qXvgtEQP6MOMfzXo3jOORlUmeDxoHLvgF4aiTblQuoVbjiO0qCWRhMNbjhGApSEo7o/CIqB3B7VI0DRGSa0KAbcGCY+oIocskHuHeYRs2t7pkhyHrFm9oyDpX0mDYo1s2ewphMLKKTrTXsBWNrmzi1An1HDW1SW5fd//nht9ibu7OKjBzdrM3f21qMHN2sK/I0XLh9okm1lGh+TqypyUBNL629yLfNIL5o1mZZ52Dj9iZk6z3KxwEfBxSh6XxsJGX21qo30kU+aky1wk/VkUDO4yXoi94yCU0sZFwmrQaoSoHB7h630K00WVEk4TljgAlcDuzh08KHkgqQF3lwrm/jDRS6YR9HZv56gqA9XlNnVBSdcb5/+8yMq7375/ZNz0yg5n3Mi7/18wLco1rveYxu1Ck6sAd01ysYGBrtxyQkbL312oBVS3bjw6Q8aqW6G4U8g1c2wR5pH98LFwQIn2jQu/T8+XH0sj5N9dZyPPJcTfNhO0k7bJ7/+WZERzy0S4OCGY3I+RBugcV+R8oFkfECRi6IzTKK0yNKFqv8YL+PD9yBfKPtqoch8j6KvpI/bjr+uGkSztlMzyP3fDt843FJlT3Xbs53Fvsp7iqa32FclH7lmuVSWX2S7983LD8+X+uPr373y8Ll5/AurRbq0yTiLQwAAAABJRU5ErkJggg==","airdramon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAABACAMAAABr/gR0AAAAQlBMVEUAAAAICCH27u4AcYQAlq3mNRDWvq0xGIzmZRBzCAi1IAj///8AqsVKvtb/cQDezsVaPbX/6wAAAAD3AADecXMAAADmvfjEAAAAFnRSTlMA//////////////////////////8AeYNiLgAAApJJREFUeNqdVouSozAMQ0mghdJ2l97/f+vZsfNOYHfDdKaKbPWBhTJNugDQaxos+DXFCgLGUMMdU08AeDzMe0kFEJgacgF6vzyMWVjgLgV4HMfBO/McNpIAi1MzPO9pEjg+h2ENbSgEsNJ6U4vn4dVovRfjsG3c0ApM00q8ZZ4bWGBxdnl9b7zTCEiHE97/qOfunMXrmyowoxbQBiu8/ghar32nLmqoBfxXWFcqUF7+xi88CU9+oy+Q+Kye3o0EKh432dA7FwX0Vtc8F9z8N9CP1IJwpxqedm50OWvtHgs8dH0+7PDVhZ0NnV8MYGfjb+tXCmIYnPIFOnNc5CNOhkFPoHYkYZiR46ZgGeLDsC5Uj8JxWjCrodihkReWVua4vCAZKjTQIsOIo9A6Tg0l/JwcR44ivyTHuei4jFcHyk1/Ocj8pwJxXOCJ2foGSgU6zkKzn2JDGPfoJ1g/avIJ7IYMh/nfadwBrX+KGyJ2/C1dGg8ddiv/wleY/gpbG59TYdyDJE7xD/IAdT6c5wHDMh/aPEDKA4Y0nXk+tHkAE/NA8uHfJ+WDTKfPA2R5YDQPsBq+IvbjvZjjU+bBWuZBgR9mXc/zQDoCJvjc1yoPVudSHkhDhmkm6jygQYh5ID/CZvlwkQc67sjz4TwP5C5382OUB20+XORBkw+XedDkw2UetAVXefDbfBj4YVw+8EM3D+S81PdDnRfC9f0gR64qL/x77w+UfjCHdKT6TMDQVZyXPEsnMKf50wqU/vCP+/ey0MZ8j3mRCchHZOclGd/kr0qgc16Sh71l+3QERucl/3jeegKd8xLbQeAW8yAT6Ppj94GQ5QFZDEGg64+nPv+h+bALnDH2R5MHjDAwTPn47+VBRP8BbyckX1r8plkAAAAASUVORK5CYII=","dukemon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAABABAMAAACuDul1AAAAIVBMVEXvvRD/MRi1jBDn5+f//wAAAAAAAACMjIy9vb2UEADOEABI2TEFAAAAC3RSTlP///////8A/////60pKfMAAAQ8SURBVHjaXdTPaxRnGAfw7/u+M2YW7WbGptWiOzsNNigSXTMiFGmdBoV6CLtglmLv9lrvraf+A556LMVDL5vDUBEKBjIpCoXS7GIPSdiymeykVN1l33fd/HCd3Xl62B8G38N8h+GBgffD92HfgNrETBw60lQWOLBHiwAAUlIBIKnveQAHxU+bAIA9KgJAs3g1vwpoaN72AgsAxU89ADAaK4wBwk2mVrQDA2h+5QbMAPZDJuwuOHoBI1KA0VgRWQAAp1CBUyGaTpauAb2AUahAiJxk6Ro4VKbmnANGAx0nU3POQYnLG9F8V982YErpyCsvXk/+Pd/V62B3HFVPRKYNGeWf9TgRnHoiLq4Jt962Oxl06eyJzb53/Ejn0np2d2GVxIz94OZzKzowqp3sg2M7JtHP73/8p+2J8/JMY22Ck1HbMr7WptdTz4vy2KvJP3had5EreHn17eVCOadAuqAo2TY1lDJJXNJZ7Ce+WdKB0qkkxhEmXEcyLpj5hpjF3jATjoIQzNCYNUCwRg9r4MPHDuMc+ByCGubQ5y3UKJvFq8AASgsYgObtwc8MeX0l24Zwk6npbbsLJCenV+0usF+rMdk1OHrBMoUK6C0vU6jG1z+GGoMNfcZQo2RB5PLzv4+g6q9Tw5w4e2KzJXLPxdzwZfTBqMvs7sIqcVRCGwsVwrMwwUKFOrZfPf3Q9ngHs1Hmoe117FmReWh7FN4z+gST93VBEcGkcKYfEcw0ZvpRsu2Lq7/kZMzbG5OdKvnrH22kOlXyNz412B0FAGySSQCwaJgYewBmm6BMWJCmwlsPmlP5RZE91I+RQ6v3qEkAmsXH+VVAuLQfXNk20GkszvxGnQMjmaJ1dpDS0LyNgAFk7EL0L5apFzCROV7WYDRIy7SB3jI4KugAnEI+LE6okC5E08nS5yacKJcs1Q4VZ3jt/TCz5pyZHnsoBJHLzz9Rwolc7iYQM1vRfFeP7O7ri5stzdtKG9nNFu0t8L7zWbl2ow+Yoc2OsTwLQ1u7XrjLRRjaeDwXAn41q3AXpl89veyDE2ajDBSAe0afPQZa94w+O+rxtC4oQq2APUERMY8mdIqobXKUVBLHzKeSSuIYZqPfSscx2NgDgzQlYEkw863HqCfUlhYpyfHu2aOC3L3BNLyz4Sh+Eot/ehYfL7ChZHPxe+DWI8VB8dPGoQ1nNFf0X3ESHM3id8GwUQ0AvYA5QBHCTaYCYXfHG86oXtr65KU5Kdz9EEx2DYwGJuTci3JqkgPjDQcKFZC40GbXQk6FIdRwoDn/V8u7NVsRbiX3Un64QxNf/icdeeUF2cfX6z/OmWImu5FVru6f3Mi9bH+wc8DvW9mfbqZSnMLZyCnvQDgVO+HA0Uv98Ic8wNO6oNqF3v33/s3VkwtfrOCUw8q+BEdJJZpi/iDj+41nMJM4VuyOgiUHHqYCIwAWKbD/AVTCdURmrNOTAAAAAElFTkSuQmCC","egg:dragon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAQBAMAAACigOGCAAAAG1BMVEX/cHDOEBAAAAAAAAD4+PjIKCjV2NGYICD/MDCzfU0fAAAACXRSTlP//wD////////se92vAAAA3ElEQVR42m2PQUrDABBF30zalQgzdqWrGDxA9QY5gJCDeDM3xQuIB5B0685FuzNkQFChTceFoQpxVp/58/h/pGIy3gM6WYu7if9jnDZ9oDabAIs5Ph9qBdz/BrC6fX45UDhyfvH5dTROPnavd1sxBRfqn+NfMltFDDYGuFcOXdDQEArkWFO4MhJ294DiTuQ1OHCoQQAERbAMQEbyrFjxUIx/lANSZvT6bkGVgb4pQhQ2likBIViUzOiWLtJC2cpND3RLx/eh5JrcB/lUXWJDkGuIR6RCjAwQg6Po+QaI6kaOHZQKbAAAAABJRU5ErkJggg==","gigimon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAABABAMAAACuDul1AAAAGFBMVEXOEBD/cHD/+Ph7aGg5MDgAAAAAAAD/MDDhSS3fAAAACHRSTlP//////wD//00ZZjkAAAMOSURBVHjajZS/ayNHFMc/b7TasySbmUngmhBsXASCK1+X4sCFuTJWIxepNjlQwP9JrlJ1xaWwBGmC4OJrXF1hNyHl9VfYTVLEgXkqZGvX4ibF7siHfZBM8359Z4W+3/cdGfDpYx50vAPvMSlZHfVIN2JScgdQ718qJiUrQG960imgtbP++v2TndIvhE7n5y3k7fPd1trMy+F5QWR2YddP2t9dq1Pv1JU3F62d3TXtVEtbvn2+21qTy89ba4s/vlxa0wPOKKGPSsUmjnUoMXWS6woQQ7ZHrgbI9kaRBABgFDHEQFn/tRoAlICZi2cEJECqM67OPlDA/HEDaGrDL/vPcqB7Nf2NYkKq5dCq2JnVhsYgTS3/X4//HtwXajVIOjz8VCNUOuK9B2TQ6BDEQQDWT2AQyOR0SMzlwvamMAjI6RA9PiDr9YlSsjlrGgD26DqYtmX2T8OvPfL0CpCbMeZWcO/INTUIhKUtnCGi+8RVA48/e4EaJDhGgA/+7EUFBPapnJnj+QnI1cenPJrk6mPJownFD9tfUeSDIt/+kSJ/lqIMGx3us5UF0iQqnqYUl92t/5ZKdw7iIC4vzcfG8C8VetPpVE43G2nFhbTU5wV6fDSXQX31T9ds/RePIVbXwaSrvT5RKjZRotyMa9r1+GjetsyWG2WbiG7YIpqGZk1k4vFnVVTT69dXAfaJEIPuA4aILm3hCCEwApTICExNc1Qc0tihtgEx8LRefzfKJ8y996N80vgjB66mv1LcRVMnzfqHYhWlyGHcPzkQq2IVVnEYEKs+3F/R1jawYPHRs7S2wHcWD22wepY+MfEvldbO/f766/dPdhZk9/tyOgy/70U1yRSrScGGVJAl8W0aBGSvFDJ6UxicfqviIIgLcYbj1q0UrAG3l1ZBO/kH+T53aqvrIOcFetwdKPBZR/8ybYizmzG9PmqPDuvfGeVb5tax8e64cA1AcUJJDIYYsm+qqAkg4jzNQxZHCMSQfV2hvPHdcTHBdK+mfzN85dri43j4ynUPwnWeQ/JHlBSjip258C9LhIHCkpXv/gAAAABJRU5ErkJggg==","greymon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAABABAMAAACuDul1AAAAMFBMVEUIUXsAAAC1trW9ICn34+YZFAAAAAD3mim9cRBSQToQZZxCMSl7YVohGBmMUQje294hpmfFAAAAEHRSTlP///////8A////////////LGZlgAAABFZJREFUeNptlF9sU2UYxp/vO4VzujH2nagJbAQOBwoZWFqYf+KFBppiAglCplySsemGYMAtrtaYCIULg8M4wQuQZKOtxiDDbIkuopsGTJTF5LiiQkaaQgdomVa/086MflvG50V79gd9b948yXP1/vJ7STOkDZ0ThuJwvZgpx3j4Wd4GQHIObqt2MVOVNwxGQlnmFIRs3YxQllERTh2KlsfgFNSgdTRSHoOyYd5Gz4bzAv+Er7718UPHNde1W8aLAwJUBF8IdEcA1QqcNXsZiL5gZXUEoKxz2+n8bRsiWGd2RwAAVfFRG6SZw12Tu8HkI5hSXjkMacMzRW4wCt3dbt/qAUkmMxUnbMDjucNu9UCp5c99ntrhy8FN2i+KMY389ndH1w5fjspoYm38CrjkWzrWZXxcRs1v4glwpXZw/dB1uns4Xz1ae2GJqhVKWXnsrljzbe7Oy30duaG/jp+MXCplKunI3Q/FWOvCxl7ls11PtTqZ1AtvAlFgn/Aquxiwr5TJToAwjtlDGAdcOgDomDs64MIMKA5SaTsdxXSPt7mvtV1Wc2r9plVDT49C2gU3F1TlDd8jlGV4dbziZ3X7JQcYFeHU0SO5GHDywODr5BxTeYNlhLLMpVqBlUaBAft/XXN+OYEIW2+Uff0uoyRYV93tB/Dw42Z1HFCtwLnvGAPVOredyacB8ubVH8+sA0iwzuw2MAMK0p4BduBACVQBAClukkyGK476QB0OkFs6/BkfB3v+tJEBV7wlDsIWtZauasIWay1d1Wgh4rfE4USLjPqtP8jMJk15rDi2o2a4Mo/Fdzvfmd6uCeJV0gzYR7xKaHd0epOd+P9x6Q94IR0/nIbjxbQfjjBCtm6+H8oyIVutg6EsU0z3eFv51bbL6qZMMLK1S5ObMoVgWZfmUvke60jPn0wOzH/mSBWDewAvpScYqAinCtHyGIheZgaYtMmVK1FqcJuqFspMxgDA7DYmlmHjRhpg5jLF12jQ/u3rIe2J1OTiJYf67tOp258Y96jWGa/Kp23AsyJTsUxvGBvjVfeMYVCSHFlY8UEPkEy2j/ktBo8nw+aPj1AZ3fqRkXqNE9Sd8CZ6OU0m28dW9zKKyJD5UxwAS0wlSNpYOK/uhPeXNKck7bdwquJ9wI+a/S0tZDIxlZAwSFMeK1b1uQuVeeJv3rt6uDJP/Iu+fHKQ1Auv0ry3a9qL2X7M8WKuH7O84Lq0eZFH8ewPcvnPIxOydfBgKMuoyhsszHpkatA6FMnFQEU4FTGKj8xCKMvcAxffxgQDVa3AqUbGIMKpglEeA9EXGBQAJcG6R/sNQLUCRiNjAEjcrLFBtc5tp+NpwCkAoNVxx4/R32c/Mrr85nuHi35oKD6yYzbg8SxNGQYo5JYO/00fl/iqfWnGx5FMpuMkwpXakhf56icmLyxRtcKiT7+IUWjU8aGAoickvbf/h+toIU0zXpQ8KXJxTczyouSJtecBHnO4/Atn41cHmVH/7AAAAABJRU5ErkJggg==","growmon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAABABAMAAACuDul1AAAAHlBMVEX/UlLGxsaMjIz3vQgAAAAAAAD/GBgxMTHWAAD///8zPS64AAAACnRSTlP//////wD/////VaoEzgAABFJJREFUeNptlE9vE1cUxc97MyYTavCbgGTagjO2K4jyp56EqF2kpCFCdFEgXoRdF42FglS1Vb9ApbZSJRZd8BnYV3IWlYAk1SSpki4IdhJFogIndkB1aKZ6zziBODOe2wW2QdArXR2do7P76V52FZBCmXhtpFAmOCA1134ZkAQgX3oO8me71hWaBZqZme1aV9DJPX2696SYA/nOtXVf4NCX6D0p5jiWWHALUyB3MdM7NAacf+k5zhW4rXLA0kRwC1NgRwpbtspB6747CnhtBqKy4wTdjkOBCa/N4Gy4sBUnAPNJYLcfNJ+0GAFaT7vxx/4x+aI9Kqv9VDYQldW+NXqhQ2p8wAyjZNLso9FPHVP8e5+sI9C6e/95fzt+aLsmvUnXWrIr1dD1M7XINkcO3mVXWbTAeX0FAhz4bcWxOC5Pp7N5ofANkL48AnjTIa8+orTutfO7y+axnPH4k7/nHnYq5Z1/tmwey2md6P8zMhbYxc/8pRAel+sNzy4ALKIAoQAAjBpeNwHAbGxzTIC3OLwGiiT+BxTwJig0CnK2a12Bk7uY2RgaawUgPxMMjYFjaSKIYaoVkLsYbDRBcZVrBVia4AmVA29yaAY4VwBEP7SeVxwqIlozmLFfMakGrafdWHjwbupB+0FCMF428CwhcFA2OOTej0nh2DIoJE4tAzIoJGIFQKeFUV5fgQh5y/c/DvloKhu3bt4EFBydfZ4FTNlQNl7tDK/ygXt8WK1RYoNYQ/keS6ziSjjNYaVh8VRTWzzenFc8SIERE8370JsNch3o2jAgobmDJegApKgIuIuTgb5ZB81Av7buCw6QXQWA78TWxrm0Qtv1zKOhHLQeqO2FWDsOyuW4SbPciMpIsatmcJDvfBFSEECRrZ0FC4W2OhQpTu5iZnMoBwAIp6oAAEukxziWJoKqsoH5pLWKU0SeB7abzWrdUdlxIqqXjag8S7Wcre6OCr5fSWndd0fBViOpp773606gtdWiUtrSimg9USlT5l+RyiH6eiBW+vDpgZ8r4HBOB/fyj0fqeZMBxs/fKhzdu7FfdUwOpt34qp5Og6aB4MkKMA0AiqOeyBrF7BSqmSwGBFDNZI35QbDxkV3fSQPOyK7vpJVoKhtv3Maby66+hYgqxMTb90FSpRYA6CCluYOl1mdzHfDvxRzYVTmjXyv5AqS02mAJOx+husl8ob03M2lG+uwS1Ezp4sPnxvOdbTfp5k0tdhFHS513DNkoHH5BmuhEmoMxbqkc/EnEipiCAgISdlb7QMqK8NqM58cZE3Q7Xg8Ac7VtRDd3ztQBQC+AW7v98OxVbrF4luN4oc+hlDT9ZAyUkqG81fsLU4xDhYyA5W3ohb7fWd722MY66J7gNIhakiBoMMSSBGFGtPQPkQuKwx3+KXXEQksVFbGyCa17h73z9LS+aDTVi6/c6UiU+R4vepcQTu/xonfJCaf3WFxLXAmPsQutV9VSFlHAfyP0QIRA73I2AAAAAElFTkSuQmCC","guilmon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAABABAMAAACuDul1AAAAHlBMVEUxMTHGxsaMjIz3vQgAAAAAAAD/GBjWAAD/UlL////tXNQ+AAAACnRSTlP//////wD/////VaoEzgAABC5JREFUeNp1lM9vVFUcxT/3vjvtqzLTe/0FQS2vDxfAGKa0LtQ02kwmpuwIgcQVukIX/g2miRtWBOPOhKSJK7sgLMC4IBXBYDC2TH8khURe52HaQhDfLZ1Ch/fmXRedVgL63dycc89Nbr7ne77iOM9VgklQ4Ky2CP0vXeNSWPLKWDaqMvFx1rcbre7h3XemjrbqCleDxaIGi63GEfkydkIZr2zH35zbccvHDYdho9hioTf2rgW+OPZOfju++oEmuXJi6fVY4ywhpViSXxaXPqngamMu/Q4Qm3+QTObypKizJSCREjGDEqoPigImkSdF3aD6oKgTyY7IROhEqBBRFJBFcQkXSNbaZ9/OkoAdkSmiE7z2b3PfWO2VH3WfvPLABaus/6AmXgtaXe6L+TC9LzEU/tyfzbDmj7XfQyPgz/1Ki+MJ0dE6hoQoJCvoDhbHRjhfgEw3SY/Az66DxTGLcCB0AoBxHayE6bS7c25hyf/U80ax/cJiq3ufolziEnjKKLfaaw1gae69bbyyHd9zo3TLB0vWv9zyXVbts+GicrVq1OcBTo3kjaFp/rrWRz4lFFlD4ipxhzBu9KOosVdoyeU7IOq40bE88gTkkQxdZdMo0xaJ3iRiMYkM4rbxyl0rD5d2bexqLdhVHa/0sFElkq7HK69l029M7Awa+n2iyt3WY72QDL16tyWO3+85fA4KKm8zNEumHot6pYdMotIzSimdttpT19OUtOvqV9fSFO/A6L57Bc975B2a2D3fP7jsHfR/rMjB5W0/3LPd3fbj6XxoaxQ4axJMh8Bs5mNRwcOBeliKtwLTqI2FkTQlhcvrUsxoN+xHeWime/MTuR2cQtGsMdnW0PWHvENk3CTyJSG0chtRTsPAJDJgEaFHmHWVWDZHaQQDIDQ5VDqjUsd7K2/082TFhw2MWOjB3rxpctuSWZQ3KJLQDEOKQYIKw1gPInU17DN1F5BFsZkdD8iiqOKd3uOVF5IHL4Y7/dU0m5od7Q5W0+zG3EFfS7L2zZ/aZ2Yo+qe0zWYo+qdYy2Kv3C58/uvjEYFYv3Dkhe8PIdYvfPykvyWO2YFzR+sYXFAHDMnQFGDEYVK28lGArHdkLlKQqRRMAoIUUhCcR6QglNmKxnZOEp2AVs+65CyJ6ivFcnPs7fZFs/bLSGZm6Cwy1wJnfdvyn+SVaW/ZbOXj5VhjsdVolQYiKMUo7Jefkk+JLYGDkDWrvQPDH/4tpNXY8T1JviD0Bqu6dM+X5Jdl5Cq42liOJ7QARF0nksmccHORbQqkBFwghQoRZwXbgpEg0ANr2it3rYSFfQKRBYiz/b5YSC7xytJ9r8z6RWVWeuhaCQvvtiBVn6nuJU/S9MdoeJZm+9vfswTaMH9daUmWfp3n7YrL/DF/HutonR5QsLWv0gJpFB6Bix1//isfJgHxD4SnEL9r4BK/AAAAAElFTkSuQmCC","imperialdragon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJAAAADACAMAAADcFhp9AAAAPFBMVEXKKzHnwj1hWFkfTZepji01bchkDRj/wHzJNkaXKzlOhuEWBQYAAAD////Hx8dyGB2Xl5c2MTGTHyRIQUJi5ONvAAAAFHRSTlP///////////////8A/////////0QGDnoAAARVSURBVHja7ZzbUiMxDEQDgYUlkHD5/39dbwSikW8tw7BsVfshNePImuOK4zju6dndn8vhcLh/K4ePxWvu6VIHe82hKiH/TkAEEJ6Xg4dzOR6PWLnb7QI03wGsf3grvfwCmgJZEDYooS8vL+EyCJTqgOfH5M38z8/Pfw8ERANhg6dzsdPHx0dskO2Ax4fkvfwC4oHs7RJXXn1YYHQASnXgeC7lLRtqXunBp9NJQCkgb2ARpeBxCfUGCx0ImW9vb/0Snvx98AmIAOo1QBqsyXbA6zHPzc1N+El+neIFRADVDUq0c9gr/qySHXAgG1U+sE5vBbvqiycBTYF8+RIa4DXKdxuZyA7gytXhvAlewvK/oguIAwoNkCmsdVIdwG78Ohc7wEt4/uvrawGRQLgYxSFiCx073u/31mDcAWwS/uEbyu9zqUdPyf/+z1VABFBzo+Tu7s4g6gs0O4BNsAPhv4fN9b38AiKBysnFxYX/hbNT/2hLjX85Bx3AJs0O+ELK4y2t5xcQCVRPspeXl+ELbDX4q2nB3oHQBOOb9L14AU2B/LO31+bp1dUVzqoYgAPOm2C8D9DBJTBeQAzQpqU5gAZFQFOgNXVnuyIgEuhrBTwBbQ20IOAJ6B8CLQh4AvohQKS6w0wT47l+cmeDgGggUt0hp4nmnQ3MtCIgEmhBwMvK5GS8gBiggBJKre6Q08TgZpQ63seogBiglLpTTxOWenonxCDe9TwBMUBZdWc6TaCkSsb7YBUQD8SrO9NpAueLpqw+3rUREAOUUncGN5fYKXYgFW+ahIBIoJS6Q04TWVl9rigKqNLLSHUn3Bvk2UsHPCzM73y8gKZAWXXH621NY19pV4y8D+V0LV5ADNCPKgL6Er1ssCM2dUMt2rkERAM1Ny7r7LwbasXOJSACiP+Ms26otHtKQATQmoGt3g4bu60wHq8S3VMCmgGt7TujG8qkCE8d3FDN7RjzFUzsXAKaAfEGtt72Sr0p1vOBGNDIziUgAog3sIXtFXvtuaFW3FMCIoBSAt7UDVUvnnJ2LgHNgFIGNsYN9Sn3lIAIoKyBbeyG8uxo3QkLo5F7SkAzIGYfGUfD2A2FUkTPh+O/5V33lIAIoKmAhxfouaHMWlMb3nqbZftzabinBDQD6gl4tRoUxHJ0Q6EUgW6o2jqF7qk6XkA8EOluQskhSH1Y/yk7l4AIwxvvbprabILbqpk/1HxwTwmIA0q5oZpb27x7atxEQAzQN5TN5SkBfTXNujwloG8HWpSnBPQDgBLylIAIoKytlHdPNZ82OFKDBEQAZW2lKfdUWg0SEK2XbeSGmqpB4dF4AuKBSHfTgntqoAbVk4WAeCDS3ZR1TzFqEE73AiKBeHdT1j2VftqggAiglLsp654aq0e+Cf6uBgmIAEq5m7Luqal61LgFXkBDoKy7acE91XvaoEc2njYooBnQdm4oRgpqqEEC6gNt7YYaS00NNUhABJDsXP8V0B9l7/YVcz3fWAAAAABJRU5ErkJggg==","imperialfm":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAABABAMAAACuDul1AAAAJFBMVEXetSGlpaW1AADv7+97e3tzc/8AAAAAAABKSkpKQs69lCGMAADh7u2uAAAADHRSTlP/////////AP/////1uebPAAAEdElEQVR42m1UX2xTVRz+zrm3sJWNnmuyTIa0184NpXZs/DOBhNWKiSyQNpCSoC8+EBL2YKoP8OID8ZVE+0TiII4HX9yIXCVLEIeFEDFSOjoQw0bp2s4xrcVzauVfe+89PtyuEuSXnHz5/c73e/l9+T5yuMI4qzA0i2sAAIpRjhIEpACXAkCNcwGAoqs0MiQjaBLGSyODXEBF4mFX2dglPF0lY2wyegmftXWpqgmK2uT6VCwOJPYNlw1T4Fr1z0lzl6Dgb1gT9R2RJiGWftOAAaWntDgfnNnbkm99yTrR649ev3PeFZyJ9StbV19I7+y9efyFBiFr+s++tmXqVdpmzyWQBdxrUhP60I9xYqUifVlXnKKwmuWqdSwRbHtOrVUByjclzqzjJLREWOkat17kdZBDwYwyUK5IPtAzFjjnk5oUgF6QSjgPeU+0wuz8QfV2VBgEAKG1UFEEbL8g7RlY14o+NHqQYdsr+oHpqu2tVAFLafTkIMAEoHHnEdnoVQ3A0w8NpE0dnqmmUP//WBKqWc4+RWLfWNkwxdIAuN/YqCWTqVi8MZCAnALnEhR8U3CiviPiDCA4FmQ680CoJYH6ntsHwdmCTCubYYndqf5lAHVbjg6W2J3qG0DStjL0lieapG32XCKXDcC2MvSWrCdchrLxrhhPUL55Nat+IeAylI0W9Rv2B3fGu6nfIIeCPeMbPUlpr0mgZ4PpzwOAP+tX2zMZpKFJsRADBn7SxenPj/k0U1cCRQ/s7t9bHk8e+bX4cMFT8j3C/MMFDxm2vfkQMP3HMnz58VHgwMl338kdBZ7WA3D0AADynx5ckxWpAVyTFUkYbR61xoU8JRoYgSqXHEVH6+5T7BJWjLw3dsoUKkbfR2m5YGh1HQidc5uewW2XRy+4QNFVqg3JCCBPBu9P1IHJy/33ZSBCkdh3tWyYQsqqkopWpYjtRkoFlG2d5/deDcySlrXXF8+2DC3KG8dbz74caHEcNRtKgu26iNCHUNUdFlXzccdRW6bi+XOlNdkOzSPTi/c++aUzQ91W6jtvtmogmp769MH2qNKXK7D1hRBtqxa0uXUc5EZfga0vGO092iojxxjFW/uPqe7twErylZFjjOR3HgMAcsS5HiMcAIiHSAGAMCptHbD9FWnrQNFH8JcOFH2gCFPCwt5BhClR/b8J2UByWIB4BMAEiASIp4EqedYczDn3c/wxylF6XpA5vhDPBBnQyKckRWLVSNkwBbpKI0MQgJNPoKgFr6diABKrRspnIoATYCFlWyvtONE7G813tk8X+/03Hz25tzgfnNn7VJDRjhO9s6T+7dsX0jt7p8jwk8z8R7Tw/dZlqC+/fZB9fbfH8WCbkvsnlwXcwIQ+dBGqItcVq3qUQte+0Yt1tFmpPbmsK46w6g4N5qEExNruKxuE/tj6Of169985n/Dk+CK5TWV/3TC9jMnN+0+b3hXQNIGY7WPkUN2fr65QPFUHpcaLXtiv5Gh7mCKkDpIGMqi6zsLeEDns3F+TDjLCHcP8C5CXZb4quvXhAAAAAElFTkSuQmCC","jyarimon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAABABAMAAACuDul1AAAAIVBMVEX/mYjPAABZAACuFQVnZ2fPz88AAAAAAAD7Z1XsRzTGJxO7UHjQAAAAC3RSTlP///////8A/////60pKfMAAAJqSURBVHjatZS9T1RREMV/c9+a8PzamYcaCyO7mNgC0lhCZ29hZ7Rwa/4BPkrodhNaG1oTExtLobA1hFhAQhBJjIkF712yiVkS4Vq8vbuyu1jpNJPMOXPz3pw5Iw1GR2W4ZAQhuKG6TE6fWM1XIsP3kW3kEBcZICYGsPpu/K3HRQZce2OZAs+PqgvgIgO5+T2r1iHbYrOtuMgg2+JDK1HC45VpIJkd//iNBz87pPee6LNd6aTKWJp3XGSAem2HAk7XAByoVwAJVUkBAUnB9Qq5OVv3kCu27pGGzJzY6ynAKH+zzNLoFYaGWFw2XdESixmjgAqEbkvMJewu0ekfA1GgISAKNAhEgYYAhbyV6OCTDuksV5cOpP9kSXCgIu1Q9J8sCQ4pCknLaZ+3Eo0ER17PbN1D6Cz7JZ2JhL4emSJ2ELxJ9WQqOevr4QzR4EkmGE8+hUpP0uMzIObg+x09WbziVf8YopmaKWTThdW8G/QFUkP0wtjj1pc5mcXSsTQd68jG/ux7BdnYn73zFYc86Brn1dGNBUp/KFRg9cpTOYTsx8LJZ/VknvO2+tIf9z2Eu6o1IOyuHAOODEJbgSanAMxzC3CEzkoA4HSt2c1dzbc5BpAFxrr+aJX+mOd2CuQKXX/w3/xR+mKEP2KrEewvZ2nEtsezNBS9szQYX16evxhlHCPsNEGGrmimMLE5oiMUBX7Uec3FSxXKTbxwRNFyfSRtWb0OmJkpBHwplPkgR057hMzq0oQKYW+xmFBKQk29q9rVX54KModd34Gwt1hMJZCfd79KDGnOJfJokodrc0kctjREAR9E4+wNCvgNb7kCiXWKT84AAAAASUVORK5CYII=","megadramon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAABACAMAAABr/gR0AAAARVBMVEUAAAAAAAA6OTqELRmEfXu9OSHvRSljYWNCOXv50inmcVprXa3/eSlaTZylhiF7gr2cptb3onP/////mimclpR7dXMAAACp/ugNAAAAF3RSTlP/AP//////////////////////////AJ4RRJQAAALCSURBVHjanVaLcuMgDBQY7DzatGnS///Vk1YSBuFLbg5nxqPX8ojWCyUeZCNROhrUx+VHZdty/v1lB6UJQML5nHMpiPPDtjgItakBeALCe5yj2Rxsnz4nAEzFKR5nQx30RXQ6XScAWnhQF090WVeu+f7+4vh1AkhasccTKmolidN1ArCCFic/lLpeSI8pAiwLI3BY45JQOeX5rLTqMY8AMsHKIYa4+DFUAmDBPmEzADsAgLFWYGQgFNklLXI6+K9KBkApW0UBL5DzsZGyScWW6f7xscgbx7EBgF94+xyar5DmsRMXmwEsaUGvsAMFugaxH3TW8M03vdjQAgbA7BxXB53P8nPz/njAvCmAJNzV4w29N/BoumPv378w4MWgfyBQLBj7/xXllHETgeKMIyOt//lxAkXKAjB3hJr6PyREQk0EignZGNoYF/o/JkiYaGBcIFBImABj/0+Mc0pcvFND/3tCXckpK4D0xAoSzf3vCVKB/ykbAinE1P+eoAeexNZ4EYbR3P+eUDZNKAYg9PGCvv9BWbZB2SN76v+dtYc2vdODA314rQewz70+HOqBdK8334bWavbcviYITQ/M0eyC9I4PWGTXfD94Mlm3ojt5zpZg+9w/917g3Tp1Z9L24PpPFLTh+hC7UwtW0GqfodOHKCji4e91dZcWjPrQ88H0YDESeLf3+jDyASuUNmOPYNiKB30IfNDuFU+u1OxeH0Y+FDI9aF/jSR9GPmxkesDjdqgPQQ8wa9ODQ314pQf/ow8zH96kh/vSu/x4X3pbkOXp+PFWsn74ofHrPUnWDNB/vQNFjzWvvy8RziDc+fKgeeCH88EVB2sEwwIA9tDdl/zbizXS9QAg3JeSXoiq7XICaPxwPuwCcqFGoA7giA+yQEm49Deq3Q58sDqlqF6wRjvyAdxkh7xMHwZ75gMNApAmO/DhDwP/H1lKxCdbAAAAAElFTkSuQmCC","megalogrowmon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAABABAMAAACuDul1AAAAIVBMVEX/Wlr/tQhCQkIAAAAAAAClAAD3AACtra3///+EhIRjY2Nf/ChKAAAAC3RSTlP/////AP////////V7pE8AAARuSURBVHjabZTfa1NnHMaf98dJG+zMOW612nGyc1KwIHTtGuZWBdfacDbGpkHqYFPWuqIFmeKV/8CuHAgZ3S4qY0z248IJ4sVuSmHebbtoEo2dbEI4J0usU5v3bbU28ZyTdxdNImx+b573y/u5+7zPS1IQujQE0dGazZ0CkHlxE4BQAkJCQObFMJgtF5dPlEcIUKvl9Zs7OnKlU333I4Qid/IzpXlQYnFxOjyoI5ieVcoDS5QHvtsek7XO3PH06gPZidjRjmpM1ljf1jtveIIXd7ibQLT26/Ka4EWqUi8Uz+CATQbG3yq53BVA5AwO2BQLzkyG9+oqdaF4BgdsngYyvFcnqYcMzHShS8ee48eure+N2F+bLkhKFA4V4ey+1AQiT4HhLD9GBSaLcOwMWMEKXecsmSpY2dQnOtfG5rUxO0rE6HDBsUhG3z7gTmwzztMthrbPiGYGtf6sbxhRkM+1iWvG+SEyLjFxhQ3mYhITVwBDSRzZ8u1wjrzZMF2kgeujpawGBLy5kyRAdAHoEtAliGruJIXnD217aGf7oiWqmUoKqcQzUeqZsJCsJ+oUt0/uUZoH3J5OKs2DWFn8Y2jJA0UQDlTjSiBgyWpcifBcckge1MH6th694Qle3Ln1o5wneDHm9/b8KWp12vLQyhdvqWoc+8Gx4NgZ3qurZgpkO+o8UWiLMh4yMNPTHwWRU7Omp9OWB1EoDIeuEoFzPBO6SpDk6FphzCJzmp9cqaBhVnxYFTRM2vLgO4tl31ee76Ds+8rb9AGqFLRDVwezpJV8nZlXkAZ+bviAZGalmW0f/x1uAIABQK0qEpMGIAxBYrLtQ0gVqhULSkCE6vFU20d4Or/HWnKB23lEQujMlov3p8sj5EmD3ov1r3bKe5O/jf2T6maJ3PH31x7IzujdVzu8x2GNdx/9K6K/9CNFEH5VjSsh64vF+CHuUu3CYKlsgW72AqMAqLtGbQItexZA08eUBeCEhad63fcjjcAFlwuOnYl8/ykPIlH3g18EUrQ3gxhIcmYOzNy1O+PYc+j4MH8rAJhZCSifKyTCsp3h83MUgOyaKiTCkj9Iu9KTRRwGumZYnO3UQX4YKrIhS7K+pcrEnXfJvfrvwfoIv6rXtY0jRrABCh9k3/lZT/lI99wY9iCBnvw2j4yPlrKbPp71BGmAjEvA2PTR7onx3H40vdDWs29/Y00vFNg8tIDw9FLEWnLBjPVc9e2Fzs5WL540niY3+h9vsJ5zf78j+glEE4jefU14gp5hO/zuG6uiVg+bgAyXxSuSv85ervZEYnJ/qdEEAFCB8W7KR7KlMhI6u0XjcewHgI9h2V/wrl390S+nLul85DqlSBQegerDNwFOLgLWMtACAsfOIBJ9hYs8m8z2K4GLoI1lJfg8aCM9a1JtaKoKi1kaCnGAWV0zLM4um+C+M885lKcclGEpT/8mrOx9sgKKee29w9EGMK+lORpQPtI9+W0e1+DjssbMCvzgcJSZFWb+hDTiJPn/ahBdAP8CnEdkOrPuSYYAAAAASUVORK5CYII=","megidramon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAABABAMAAACuDul1AAAAKlBMVEUCAAAAAABrGBiUISnOzs7////WISFra2v355Q5QkLvpRCcnJy0tLQAAADAZjTsAAAADnRSTlP/AP//////////////AHguUG4AAALOSURBVHjaldS/a1NRFAfw77n35ZkgTc5BHCpUry0KikMguFl5pViHghTUUQwqzv0TOjo4xC7dxFV0KDg5iILgUKTWxUlMsljxBy9p0zStSZ7De/f25WXyLt97Hme6H76PBFELYII7ySzwV1UtTyIMgEXgryrOE3j6njKkjF2wsz7c37uyTYOJ3qkbj04/H575mcyapvo/6r2Z2Y3kQzuZlS5X1PK6B0z2thqhCYbDxrfldQ/q+KtoZg3dwC5Is8hr6AYQBiorBM7dun5s3TwTEU+vECC53JL2ie2CANe1T6wLB9XvpcXNPPb0jbcfhkyDmzulxc28ivqN3S8DUCe621q4A0R/X7z/MgDp/vDs3rn6QTi8utPeiLYLneH8xLn6QUhc3sXnQWm51pr/c+KNhHaG4FqlDA1BpQJgxc4kUWeuDDzm6DLi7MxdAmoUPzsECBFnPJMge2IPBURhGEZwGXZXVa3XOoI68pg2pIyDsh9UwSgjvtGH+79KoMHEz/1fzRINJtpTxPXezKzCpFKN0ASYVKYRGvf8Dsqm9XFQNun4y9eXtppVB+Uy8QHnckvwiW2K9yAoPyRW1sF5JD7aOnSdR+xDbB3GPazDmId1OPIoA49JnMOohwdYEW4BbO9AtheuH9le2HQeqmCMEX/Eo504UL03M/s55WHSvXD9yPZCmkVG2gNMnf5WswomYMQj6YUApH1inc/0ggY3T5YWN/NeB9WvC1NPEf19oXUFZFNne9F3/cg41MY9bE/GPOJepPox6vA//UhO2F1VnO6HMACRlEd1+uhHxqIKZhriG1iYeCFPSiks43zVeexsv2uAD88Ui0VG2iNe8EBEGPGIF0wAAEtpj/hHdrFqPVw/4gXzTHK3g/JDYnjeg2DhvisOGND+fRLn0abq9/Ozn7iT9YAX/PY+SoSsB+v5CgAa99hdap0ALjwZ84haSF3kH6qHw1nUR+2/AAAAAElFTkSuQmCC","metalgreymon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAABACAMAAABr/gR0AAAAXVBMVEUZFAAAAAB7cXOQi4y9cRD3miljZWMQZZz3silaVVK0qaze294AAABaUaWEdcW1srV7WTHOys5KPYxKaaWlDAC1dTHWDAg6PTpCCADv68UxXaXvBCkAAAAAAAAAAAA+D4JbAAAAH3RSTlP/AP//////////////////////////////////AAAA1YdWawAAAthJREFUeNqVlouamjAQhYdcQRHEdeu2ff/37NwCSQBTo59yJslAYP4coKMG1PivqxuHsn45uFystQD3b+jqBHDH36wfKHCx4ziar/sXSMZyAB6bvB8DZvwzmmEAmCRjkcAabdqfAgOdfpKMRQJqPAD1jfTAkQE8CgpUCWRNqm8T/fbROwAff8GDAkUCnUEh0o9J7wVKtwR4PKYygZ4CnFN9kxsPc8CbsnAgS7DQRbOImaYBOB5gmS2vShPgOAzgAD5h0g9aA8qAw8EGwACdgMZLQDRkmq4ZoicR5ME7ShAkcKTpknpaJUCMwAJij1dNgU27VXf0773DRBTuVPtCO7f2A1xBpuMBffDbOxpR6KxfWyrRs7b1dx82aAG0B6oB0H6C1r85AWhHoNS/MWMBEBX4GYFHACGS5jRBVf/NBHX9NxPU9X+ewIlO9Y+1ighlAM1hlgQ+JVgAphUgLPiFCGE+ZD4xc9Ntg2EBIY4B0oLnaC8ALXC9SK3NVggWzQBh/Ud5OFSUCRih4Mr5MKC6rn9cMx1FIoeCqBUo1bv67ymsvPAEz3LVH7e2H1S66Qc7fzj0A5P5Qa2lGis/4HqXYhM9bv5QV+PqB7r9p8CQHrw1SXe6tZZ+8Js/mwauwzd+kNrqDy0/wKfsY+EP7/1AF+Eyf3jvB9JNc5bkD+/9QMajmq34Q8sPcIIoG6S/5Qc4AaUsJPeHUz/oQCo+94f3fnAFhaD0h3M/+NQfmjzsJrR42G/vxzycb+/2ha3mYdT3oaPt/fXE9hIAbqs/jGPiYZcAnjxjYICEh4PtfUvQ4YSfn+eTgDjkYfeCRRP+Uo3hgIwH50LpDy4lkG7asu2S8xBwj46bP2AtKzA9A0c3LVidIP6AePgVGMsJfOKDxiMSIU3g7ZwvM9OYQLRu95hAn3MnPCwhlcrKB6w8iH/4/H0JDcNn70tODSTnwWfvSwUPrDMe/P/wcMrHP2RkKptdvHxyAAAAAElFTkSuQmCC","paildramon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAABABAMAAACuDul1AAAAIVBMVEVCa94hISF7AADvrRD///8AAAAAAAAhSsacAAAQEBDW1tb62YGYAAAAC3RSTlP///////8A/////60pKfMAAARJSURBVHjafZRfaFNXHMe/594Te2PQnIvBlFhrTNY15NbZ9vZhg6KX4aAj4hr/bIhQxNEw8KUPA19k+Lq34ttkgwhlPgxKyBp1k42rTcCHxgVbRRxLcl03bJst19raJje9Zw/JrWsdOy/f8z3n+/T78P2RBKoAMyHDOU1PwdX63HLIfuEEWl5UK5XnemCiXeKKb6l+0FurVG631yfaBU5781rOZqgUZo/Wxg1Oo59rOZuJqvLVgOvTNonX+++8ml57D8pEPxn0SKJaCpTfp2U3lOs9jRGPhFJg+kF/uSZALYS/vhM0ke8pv0s5oM507Ne/OyAOFP3HlyfzEUm5pWRehhfcRf/HN/aU/KK6Fk/rsQ9NtxN49ez3TvFtIqpSIWZldxGpFZDWd3zykGQ7RXU1mnMNRQ3JCUj2b6lDQ1EBoMcAnWF1IOP6TAMAaxjQBXgKX1hzMIH7bwE6QHAP1hwRAGtEttKAdbNhzaUB3vQksbLRaWqArj0seTXgbsuTRHOoYCaI1wTklicJ/PeheAOU87EJaitBUa1Ueor1iXaJm+u1tfWaA0zgNFrXcjbDS7XgDYWASmGW18YNAeqNb5OX4+A/bfSaX9qM0948zdlMVEuB43/Nw22GfT+ellYkKNfgG/FIoqpkNn7ZE14Qo0nhZ6MPKAUCO8pwiwNFf2x5Mh+xFwPtI6hJUG61P9gTXtgEJfYsbjxLd7tJ0X9ieTIfoZBTMWRBds2u/qrUgi/A4yn9TKhEEiuHZ1zdvrteEw0KEFZF7IcGCAXuRwzoBCe/T40zQD+ZzmgMEDY5nN13GucuFHC24xjOXShQPhwqMW0Y+iVba7SN2bhkA21jNhltcWBmc4SOUiIDkLFJiMhOP7b14kVLBXD1EFkOBVEp+Hlt3HBUcC6c9tW1D2zGaV8drhOMctpXp7rNuJpkjeAwoCZ3hlzdj8ho+PrO0GCOcRPYkLofeZvqE9XSXnljHm4ogamlfb7ocyUwtbR3kpPRMK6JSpfBqnDxRnZQrsJlCTYRB4p/ejsn8xFJerzCsJ9I0uOV3XzfSwE87tHPjAGmfHHdDjIAaOAPJkBOxbRsEfyUnJmCAUC+OAUCYUsvskcBIqeGs0dBEitrEaN7jrAq7h0BCOOmYAPkNQ/W6gmsTtlKg4xu68VmP0a39eJ/+rGdh/P+Bg9Uq1Verb7Bwwk4PARO+0Cbi6wZUJNJekoHhZpkHZdz4LQPyNmsmu9BA9QU1VJgcfc83FCuP9l93i2tq4GpxaXzBhkNf9NbULoMr0mfHrC7DGrBZcHaIZD84dXe1FVAnQnNpq4CvcUyhAxI4u94StdCJVblrzwIlbxmsc1PITd50CLA4x6dFkFYk4eorr4zDeFIc5EJRwyJ4EkkO7IgADNB3AawigxuA+AIYlA3BVg34Rq7AljpoGvsCmCmy7KVhtg/dLAs+HYOl1+r2Rb7KPLvfmzRfwDNOkxqYc23lAAAAABJRU5ErkJggg==","paladin":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAABABAMAAACuDul1AAAAIVBMVEWMAAAAAAAAAAC9vb29lCHetSH///+UlJRKQs5zc/+1AACG7kbrAAAAC3RSTlP//wD//////////y4C4jQAAARXSURBVHjalZRNbFRVGIbfc86dcqnMz60QhpS580MbTUiZS6EGTcNMoUYTo5lAl13MykLsogsSTUyMO5agO/9CgyYsDKQaCRuRMTECadoZSsWWOJ1r6c9M4+05M1Nnbun0HhfzAyIbT3Ly5fvOu/qe874kXPRBFn1oHa4BAChinG9ACikAKQAonAsATBt92OtddRz12JxdkzuKO/pcvR5TLVIkd92yosPAUNdgFBVg965bOFoB0w7P7V+0DnH7ctddV+iNjJpuP/nTigQj/WUnuJxOzDUEeW5XQu8c4sw9y8uF023+O02B8vmV1al0grWzAXfBzlobDcH97R+ia6fb/Kw9kF7Tc8xdbAgEG0i/93PWom4zopvnAey/OaNnAVm7KZUsQPHxkfy5ycfxpsCDyL4LLwEUIiPltDbeFBCwvsD8MEikJHWTOV4kry+OXv1TaiWpm4w9JuHXJ01XwCmi6ABUF6j3guyWerEEON5QKUcBhzZ6ogEaB4hXgEiAyEZPInj+oS0Ozz40QT0hWL+0xYED4FJA4ZzHwUl4qZ9Zvt5LvnINiP+65bNfpdIyEwpiaZCV3mDRdZxKa/gSKoTL+yzFSH/VE1xOJ+ZLB0R1ZjawueVO7wguixao+cZArR3bXPxrINcCZTcG6is3eFR1VKIBVDfHJoSRglHyGBOh3XwKSCqqHWGPzv0BiEE+BRgkA9C2M4L4N7uN70evxscBUAeArwNYAEi4LHUTRCq1CJwQ8Eut25gMARSndNMVCfpqCXYEezrMWsLYxp4OkykPvMQulmyXnauS27bpsm/b5LZttnjI+gpbtcVDNn3CNYD7irS17hjnG+Cob7fyFKihrsGoTAJbJ5STYvgpUMld3GqjQh5dv8Az3wSZNvqwFF11HPXwvXyp9puj5tZeyNpn/Uy73FVwhd6y8v1VT1CcffkOt7FI++y6o1anfPYMLxdonz3n+erraKHipyKyz+kZMuJSfgZspyCrI2yGCCjKt2CL5axRIyNG5vQkNgelJc7kJxSpxCyRHZuQSuyW2vtdiv4IVyf/RLK9ldxadewa5LtXutoDk255Zq3D+FJTKc7TA1KugFzsNujFYZCLzEAIYFr33ROlG+4357fWqwtsdl1V89UVc3MniWx0mq5ATvqaPtnoNHFqukjCodKCAZjlZ3xCwvXvrPFnfPI//NGywXOCjMfBFQwthfh0BYiloEAWfa7jDrNkkiKZ4/8KsgpJ8fuVFEUskH70AMGmgCvWp+s9STDSn/fUg8w1X7IO8RI7NrG4OpV4Ksjqgtmt33m0v83/3yDTj2r3/l6w2N5Krh5kEtGCnbWc166vyircTPN3vOi8n3LL2sBdPcfc9qz+AaGFBBU+1rP8xeO4qN08gFMAPgS3bDJO1XgW0qONq2O0Z2mhPQ5hYtqUGvE7nRj5qOat1qvUNt6+FurN5OjOgzDFdpQ0qk8ezMBc8ERJWNRZyCeVeAXwD5hrjhSphnYDAAAAAElFTkSuQmCC","skullgreymon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAABABAMAAACuDul1AAAAKlBMVEWUNRkAnkLw8PClnpQAbTEgEAjQYADwkAAAAAAAAADv6+bFvrWMhoTvSSEYn4FEAAAADnRSTlP///////////8A/////6Km9MkAAAOiSURBVHjajZM9byNVFIbfc+dGJGxinxmMBHFs39gpEDgrM0rJylHS0EC1VDTwGyjTIG2DtgoNcrr9DVQUkeWRtZ2T2GgpUmR27KSBgOd6bAVYjedS+HsrjnR17jk61fvooZqGjaUy01miuPEb8WKBotMiBiT5opTzDKWnC/KDUs4zJMHOw8i4/cF0kRbqpmvcvjARvoOV6oLVw8i4hUhBwEp1RaSCn2LyeHaQ+L4qk8fWcWic7GZt940Kvl67f80bG+vvZjc/6FpPt4vv6+GH+TA0TjauXK8D72B4nZfkY+2kEXfZoVxfNgsDDCuHjbhLZ8ZtmsS9SGusnTSCblofdEziXghzX8/+nTAiIfFM3xVQamVNwrCqn37ccR9d2G9onA//2F+//euo83j7pS2Mrufbaam3nhzdHtCQjarn2wOpqaYrln1+XOcQ6i4Gpacz1XjvHArQLFUcAHo6U02DOARYT2Ln6SzJBjB7WPyleQvUrASKB6FeJhiGAAA5A5N+iyCdGceXsdvXjtMiDolDsZvzDAkTTcCQf1mqhm4BrMzIuAURqUCVyWOwMiMr1TURfFiprkj8hDI7VW0i+CCPIxUUY/JYzjj0VFCM40PP+KDhZ/AkfPROGnHX+KBor1nQjr3VG10V6DkEJfuvdrRjbzUASmskAiBBFGfHv5YZ/kUDqsJ4UYmgKixmHACsfR+0gW/a71WCNuhsxoGZG4o76dNTbrw47UijpFIBoC2+rQy52rb4tmJxlWrTBO1wtU94ADBTIrMuZjHP4592qjmTmDFNNa0nfcFj6kWviIeRcfsCrMbLXiT+RAdhIvSWvbDtiS8yUoGKyWPAUKaMDiNFmTI6MvFBmR3lMTDut63CABj3R68LctWLu825H7VlLx4nnbkfK160X2Hmx5wH3Rz19ndjHt4c9fbd8yUeXM+3bannfpy95cWSH6teLPux4sWqH0te/H8/5sAAhAAE+Zelqg710oH5SoeazowDp+X2BzOCjtP654ef+9JEkYKVumJ2zMi4fe0Hpdyj1JWMVBKkyOPZARUxHpHHIvGd3Uy5qiOVD2LyOPERIK5q6+n2vzk97OTDsLiR3fzo2t74fXftvpcX8G9efrmT63JxkOuPmgUgRRk86S54TA8AbMVoFhY8hMQzrQwQ8S8EyK2K8A6uhrmAYhW0pdK61Pwc8s8lP4o/fnv5iRXstQ5H7ZjmfgSq/kWbHnJR67gucrzgsVR2COA/vCYrLfweBT8AAAAASUVORK5CYII=","slayerdramon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJAAAADABAMAAAAZ5vd8AAAAKlBMVEXuOTkAAAAAAACYo7jHzNjwvih2haAsZF0PnZT11nT///+5jg3/4YjGKRaNMdDnAAAADnRSTlP//wD//////////////17bQiAAAAYISURBVHja3Zq/b9tGFMe//CE7bjr4/oGAvQJFRwL3DwgOs2tR5gAFnNWbPXq0Ns+eMpeL9mjwkqkgoAwxAgQ43NCxwHFIG0sU7zo8HkXZplMBKXAKoUE+Pwv8mqf33ue+L+BoLg0wALZEcIhHLgpwYc1fASG+0fXNPijWALNlqw5PLs42I+5Lfvv3CACsXr/3UhqenJ8BAoAtZZSy1Rkjjf2SJyuIes4B+XQ6WTUB/kkLWDycRSlsKQFhSxkcwpaint+TfE2SmS0RpUWYSHq5eA+lcVsKQBt1cXsOAMGhjlJtFHokM1sKeppGtZ/CjfJTmvvMRFRTeiMB1id5fQ+JqKZwiz5uyCgtwgQAojQHSA43ivVIRpQW9KSiNA8TGSYwysunFgPgRgIAPnGj0KaOSNyTLLlRsBphAkBUOYwU9dzbDMlsAQAHl/hywk1IT0Q236AHJMNIGEkx3CiEXO6fTPxM/gA3Klu9RpzpWtJ353Rx2Ss5TGBUs75SVCaOl2/8lCaBGYDVDD/8/rIuunnvIcmSA24dEji12tNuJBLaKLpzbl4KW8IovUSv5IBJYBYJbWYYjAujNMAWXm5Iq+VgnFstKiUqpQG5d0xppE8ywkRaLSo1rguE/Gr/RC/9TCOSkoMEimicA6e2vAJQF7gjuW2PXXw+GOUAFpNjbxutMBHVlPqobHWNvVdXwaGOhzMqZFTCgO56Ez8Y5fFwFg9nfkpz79quuOk9tlz3tNF6iL++et2BHT+T/33+6gq8I6GP7/yUNllBALrlL1uKet6LqD185+mGjFJNkOIaYG1UH6+tYSdMWAd2/Hxqwmoq0OMGUgpQpV7zmi4C5nht1tABULhGWhuvMySP0nwwyh2k9PHaGnboX+Fgx1NeO7h8fXD5GhhXU7rbr/DaQ3znozRXlzEY5YNR3qJ0jwR0WJsbRQ2YpyhqZIOWAKqcVk8Xl3281gc7PkoLkxYtM6Ok1XL/VC/xKKI+ADvetsfZ6hrxUNcSRhJ/9UlooOYe7Pj41AKmw6TLX5O9V2zRz2u2zFbX7rWGHT/rGrMSHf6SAdPLXl7TcXa8jJvXP9ct3/nYjQCaDnAoSbqzjubHMBHVdFxNOSCB4+Wbbl2jeOI7/6RFzJbZM8Xi5zcBu41+vYmPZHyUv2e38ZHEF231zUfc/vX8ndbY++3qPdOrIxn+lP3ykR0c3Jqb7Jl690daBMzr0+MOi30nvLYll/3vd/RN08hWXLY7KBqwjoQGx0jaIyZUd+s+nb7wlrL7rMMWasKkCzUNiUcpANTzt4uJr9ZhvC2XNVRuNYxCyF8AzOrdsg77uIwBOko1IAkZXPwOWYd9UNPmfA4Ir1E07vXR+kwoW5JHL4Bu/A5Zh49ADUIuW3/Nxfu7IQ8u8eUkM0q2zYYtuVEOduZrE4o25L34HbIO+7iMNiTFzwARJvn+CbxE0W25TEeicP6asGUxSAD4yWvbchmsJrOenClUub8m1JZctrHeljyP/bWv+Ggd3402Ko/SPDhc+2teQs22/hp6+M5rXtveYvOf19Zotjni+D2g6NPpC+Kaes4PLtsRx3YrPoiiuyFtMWlP8ln9AgHT/RYh2x3K5tRg2JJm5KjFEvWcLEKCF7IINUDzkBsJxFG5t9K69QuO1xoXxnXFxDXMlhe350SvMOri9px5S9k0H/jjNT4PeYS1K+rgWrq6XLjyN1tBWC0BDpw5Kvf5ROvn4FBUOZm/3KhejgvYLBIa4IAMufTY8KWDcYQJaCq1/c3mOC5tzjsVvOlefDV8aQKB9l5mlGyhhi7iMlsWzlIkjuM7YPjGAIQDmRlNnQF6CQxGheO4lstoso7ZUALAp2x1TSlIeptGDMbVVNhSVNP1xrP5uA43uMxqKmeFG66euVTjpytKNJ0DOhI5zfzsHbMFELAc2OCy5dVxe95VF3Azddh75bO/1mDXYFS41MFs2dptAMb1XHYYTdhS0sFslBb7J9rH2eMQVmdDFB/GxDfyzwxxBkB/zlAX4xEYY+wQMDIbIhsCcVZ8GBdzANAlYDU8nT3+T/4aNsl6R9rjfwG3TV0xnl3XgwAAAABJRU5ErkJggg==","tyranomon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAABACAMAAABr/gR0AAAAM1BMVEW1KBAQWXMIotYAAAAAAADvNRnFKBDv6+/vYUohbQjFxs6EHAgpKCmtqq06qhlSTUqMIBD8ZWkwAAAAEXRSTlP/////AP///////////////zVB+kkAAAJ9SURBVHjanVbbduMgDFRXluzgZNv//9rqwlWGOi15yBkkBmw0GsOmA3Vsj8e2GF0cDB/HQYz/H5OEGAcLHyQJJ26TBF18UIuDpkv+vw8+MVMOBLa4i4Olkwx+OmUgkJVDHOy4yPT5+XyiM0aCIS5HOsgGf6FSRgJfwUSKJQ6Z4ot1QikDQdlBlljcXyuzpjwR6zsNBMjyKKRx24H3fS8TlUAe3rCtT7jLnr5AgeTrxKnXhZnAMwQzprQjJEaNg05o3CeEl4xgR06sWLcQmNBuhtCOlGQoZj1qMgLPEKyHkrD8vSyuN834kiHLiY2QjeElBAVr/OVxQNn8LA8mP8ca73GL55vG/DaWo8Zh++WAtwTUJbwloD6hCYgXAsoJdq+dgKQUBgGVeBWIMWq1LgRU4heBvCmglvCOgIaEewGFBLjUfyRoCjv0XcOl/psCCSu28rU4XOvf4zvpVTj2cicyPVzrH0sCd1g1ahgm9e+C2mXDTh9yAsMwq3+DnGymxV0RgL8ccOcHU3/4yQ9m/jD3g1KtARc9UJnIflDLPWOk4g9ezlQn7HRdtUasehgmcu101TpisPWThK5aBwxLP6jlPuKFHgQXvwh4oYfU+cWIr3qQilE/aH4x4qsegl9EPNVD7xcRw9IPer/oMNz5wcofln7wR38I7f4nwTgY272VMAfBVOz1rbeW273pAbv2HjD6B1Bt99UfansPOD9ta/fZTqpgAq5fTKXdl/ZOxR8Cbp9Y9UhRD7HdN4a5Hq7YX5Keca6H0u5Lsy8MksBTf3As5XtUvxBBFEVM9JByue90Dv5gCRM9INaEXh+miLkeuGDE8L3Eaz3cfy/djaqHbzyCP+sxRAT8AAAAAElFTkSuQmCC","ulforce":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAABACAMAAABr/gR0AAAAOVBMVEX//7XWpgjW7/9aHADFOQjvaUqcyv8IBCEAAACErv+twv9rit738+/32witqq2lYYxKZa2tLQDOys7EbXFxAAAAE3RSTlP//////////wD/////////////hUSgLwAAAzZJREFUeNqdVol23CAMJHZbIcAG7/9/bHWBhY+XtI6TzawYgbFGQ4h6AfD9fnFQBgTDBeiO4Af4BBzn306AD9AdIUF8TMBxpF+KCwFywoxAHxCfEvi4ElL+TcFajXFNQPEDE2SOB8EIv1KjVVYjzAlgL0c6MuFqhL2Uzw4bJdUBlwQA66d0LAQoO8AGYQOEWwLer3VljEjxwOM3ujfemKoEnwBKohlWSq848FZssAVax6GEOQFgFgwpCQ685V9fgTLlAjXDnIBxVkwbxViWxBfyHxlgCcASUFyxxuWhsWArhSk6QBKgfkb7osd5BtxlRG66Jch8xvLFNS7P0GQhO/3wDsHe3BfXeNAJbR1jQfH85xIP8R+v8EMBXQlXAb3znwVk/PggwElA2Otf+W7CM4EJCFkgtSpD+NlPKAl0xSYgEkhTgQg+8pHchD6BE1AXDPMP0gvahHOCU0AiGClvz3cJlNEFxAIwxXl+gosAnYDkkmpV/TC/ngk0X3ICotEHETj34FdULGsAU5zVVbH6N74WJwlG8NYxXvUQu/YaNhZFnrEobq53ojcZkVvWqvZYFPeoh6GKCwYI734Aj9UX3v1gKveBw6sffG7VF4c/vPmBx4ijNB70wOVLb6b0Zkz+wNWnb/o0jKEHKXdgUuIOptUnvXQYipVjTa7d0wRMSLT/614aFTnCzVBcu+9vOZF21nXX6kFnKHAaipRrL3cmrtrvcydYPWt5+3IdfnHiML4gp0HORp9S7vRMVdo993seHwSLgGRAps7BhKR13sh51B+knqT0RrVOBcaPSv0+iyHoDFham/0BxUFmPxCBgPMHxTID3v2gY7jiEOFJEPEV/7c/fHdBF8xPDUUFcy7pO0Ox/v0moIlvJygWTJ4ElG+GInxY4DxA5SGgI98NxVrxAnaAcuclUuxxOAF5PiwLiGBML05AtExt94PPczCBWisbhp2XbieybiicgAl/FjWQIAp0Akow+cHGNyuOCCzAQF2h99Zt9H9R3OQH/NSJj0x8BIPcDeX0gxvmPUhmIHr8EQMYfjBhO5GlhQWLooJghtC6H0wYdEatf9LPzm969gOIFz+A+QAV/wKy3GeNDbMhsgAAAABJRU5ErkJggg==","vdramon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAABABAMAAACuDul1AAAAJFBMVEXe2961srUZRaW1AAA6AAC1tu//AAAIBCEAAAD///9SVb2MiuYqPd5PAAAADHRSTlP//////////wD////h2CeyAAAEiElEQVR42m2UX2xTVRzHv+ee7t79IexcFxiVP2s34oQ5d7eyFePDJCsvhghqYtzDzBoTGqKB6xC7PhA6g2HzD1wbghkYKQ+oBM3mIMRIlhhJFB4IW1QYiZa7kehqIOeUKt1dt3t86DoG+n05+eX8Hn7JJ58v6YcUAKCjEK4XZg/XsyF54ZT61sKCw2lIXjilKg5v/rIvqIY5sqEO53hSS9SgL6iGaXtiy/mD970skw8Mf/3SxbDThfS2WS+jrV0ykFEd5BcW8pwfPf2CAxIFans+ncT0BkBZNgk5itbaZZNQ2MDx3qEqAS2VgkkFiAHIKgEPicJzyw+wmI6hhZPNYYCGyvJN/U/4MiQQCEp9eQb/TDy+d8qXUcCH0rAFoNOnrUkqpCd09oot4JHWamtfj2syMbIKc9ea7AFdPay4pgfMrocWMa58stqK3vCN6VE49bGIoZDuarMuYoAwW1NI1AAGrbqIAUW6r0a63arxld3VZo26d1y6YXS7VeO0jbasb/Jza+NMoH9kR6W1cWEmUYBUCiwNqRSAR18Koxgd8GARlBRLV5QiByDbEXCSADjnXEBxeDP6gmoYsjlZEQwDclPAeB+g7Yn29LZZLwPWrD/blgGydXPfPK9DcSxXnQaDzKK8uxsAOV0eJoCipaZgUgF8pKozWQFukM/vA/Ascij7fvN+Ajhj3dgXnSyCapokkRWvWLnqSfLhc703q8aZUuSA2bJDdhnDyp6tO60XwT2yyOFYIlqborsrk4O5dEkTaOPR8stvT6z5beZyfeDSm0GSeWrF7Y/fmJ5WihxmzRNDh3y+k0RLDR72+ZJ0+5O/9/qmnp2m9q8H91RMHbhtj7wnL00dILGcNqjFEX+9fo/QdxlXqfHTEX2XcZVE8b8hnke9QOGVizyKXnQW/XjghR99QTWsJWpsJ6iGaWs+UEoeuxh2umR626yXZbogR2u9jLYntnz7VZuXVfzJ/y5RHeQ57ytpc+BxLHes/w4DmR9rBWSGWYg0AFC0lL3TpgKo4gBNn4QQX7hVAh4Wq363BgBHCJgfdGEVzqdbA0ZW6sszGfVIJylvaywtBRx1ZWaRh+b25OKynsG2bVNQ8YBHjLBd43OkcoCwVbhWQ8z6DxC9sSGlc8CyYMYFULuuM6cQ09YUstsAGs4M+3zDaZwYUUTEpNuNAg8tP/Wym5/N3aEN5877QzaJwR3U4oh3ljeOgSZfI6RxDD7El/IgTAqdP+TH4pcO6FIIPORHIc6jPADJOedcS/gRW8ojV5bt8E989vOGLpkuXedlipYQcSDMHN4MElTDWir1jgEGxbHcGYBBS0wDCDO2dm3ELfIAFXAstRdgIPbwDbPAQ8cZBmgpZSeoYADmTUix6EdxASUlAOm4WyiyjWW3yhaKTOaqqwmZFwtF9gfAFgQaGDiexBV4ZLLCiq67CflXaRpz/Eg8CtTWXDcVCFtTRBz3jp2xzLoJ3MOJEf9d1aQh45f95PomIjf/WNk5Sp+RtOHc6IqQTduUlv4fdjCrRWk4990OZrWQB331HzcqBfAvmtAmg773wSQAAAAASUVORK5CYII=","vmon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAABABAMAAACuDul1AAAAG1BMVEXW1ta11v//3inOAAAAAAAAAACEtf8he//39/e1sGVXAAAACXRSTlP//////wD///+gSJFuAAAESElEQVR42m2UQW8TRxiGn9mdRgvq2rPBbWnUkI0JARGSODHHAkticahQlRZ8baX+BA5VD1SiiAOHnvobekbhVCotsUVTFamysQkOvdTY+EArNd61Y9GErHd6cDCp2k8avZp33tM8ej+RJwCHAxOAUEh0v0LWGRgOoPsVzAUlaVfz7LWcYaBdzcOdiwY6FTdGsiHtaj4/HoToFA3xRWiO6ewxI/FIWC/7x5qp9Iu/dTZOJh9rI6qx2sBRAd6Ea5dU9DQ9ZazamGezkzN7hzr0Nk8VXr23y+GP157PT3QsA9dnCkh9ms5/AFAM+AYwZzb94gPLgtN++jvLQuzsmJN/Woi8DqPpRBMCn1ymic4UWVpzkBA9lBnQHiy1gW60vuiGHUnPum60A4fQl9kKQpWt67/MPsdAQ2cjHYrKbbNkLoIDsxtzSuS1MupmX6iudhNUHLTbbfaFMuip+vJ9R2kvrj+JBPSoe0WFyAeoEAcdChUgFPt3kef/R/IfUK8fhqAOEHTgDaghwRJkHSQ6RWMyW1b7BltvrbDXckSufyJGVYT6q7bCXkuoLVciVNmIaukpY9VRiMswkgW9DnYJ8+wVivMTHXhZc0k8cgKdjZ8d3bXMmc360g3LYt+gt/nRKD+8jznTW/MvZjpD4/AViqsZC6lzkqW27qSuUSycA3FvPfoybiIHHAzEvfXo0kJZOymPymSojAGHOaWll3P72tVdt+jaYGCufZ6drdLjuCE2iqoXm0tioxBI7d2vs1z4JM70DHt+vCoGqsTVUCgd4ugQYKhCCgcGR4cIBSIZDvqx/6u6o0uYC4rCuUZoZg7wKIy/43Eno0YnT8SGsEV+q3KVvZajH1yWsSHsxiiMtxLVNzwWp1kjFsk0e3ezVSUDPCO0S4LIZ6nxTGkf+Xj7GEZU41eFowAMoRFSRjfP6TfF0Tu6kxYzT61XGI3uwjMD1y9OAXji7VvdBjqKIuIQKXxfFs4raPh42EpHRbhkKwm5aH2+ETqtHP7JqiInWc/EgaGXoofe9raLHfkjtoZW5N/obLji6vHqh0bzd6HY9uoJs6y6wovbZllSWmwcsYVCn2mLjb7bsd26UCVH9jJlGuaFKj3KLH/tOT3qyDM1kcNBhzgEOK+VACEdBjzY56KFDv7FYziFcYY8RmYPLLLRizI2hD3oh6irYeAa9YmWXTXH4r4LyV3a1fyp0RcWm/W5u2O/KSOqeQ0SR8JAp0BPAPz8uAhGaoXxCiVeBwRENz2QGC4aB73CeOV8SUAgAAxcf+d7ACN94gyOAif1la0whO/fogrDQOTf88wwEHkdRifrCgJfmucVBPDThblQEvrWyHwTTS6aTjTRyz8WpddWUns5XSBUvcy31shkqAit21FnIzZPWw9F992jnd0X058lxuqHRH3uj25NO1I8mat4RTNOZrfWlu+boZLUkadq+/tKdZKhSIaojtrn8Q8GKxWHGApv7AAAAABJRU5ErkJggg==","wargreymon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAABACAMAAABr/gR0AAAAUVBMVEUYFAAAAAB7eXsjKzXOsimcmpzOys73mimMjoychhBNBQy9bRDe0pwAAABaXVpCSWO1trXe2957ABl7FBD38+8xBAAAojqMzqUAAAAAAAAAAABGvQSjAAAAG3RSTlP/AP////////////////////////////8AAAA0+tDdAAADMUlEQVR42pVWCWLbIBBcEAgRoVix6+T/P+1e3HbU4qb2sgfXDAMYA2C01V9t6/30bwX8Sc3CHDD6JQFOb2Gxy4sA8a/FT10U/nNY0NJ9AI2zNn7KOa09vq39VHcTIG0tfu3wFq3P7E41wD0SeqE27zlA2rJwgAEHuUB0aHr44AYLcDYF3G4LNogcEGoBICM5+Ljf70AJMUmftO3JhttLAdhdMwP8c2RgwHN9wOPcNg5wtUDkkwpSADton3LAg/6TAJACKxZApzHNonlbqTeuWD/iD5qCLwU8ToG3Wv2y7RiApZ5PGtKnrgAPgDHox13CL5PHC3BuunrtogI6CdP45aS/IOyS9lXMdWNTO9gtZllU/mrX2HaUL/OfDa4JNCcM+P+9Asz4HyvMFKXwwxYCjRUGiipB8COUkAyiiC1WR1FEI3spmvlAEWgfXMFM+cyHQiDFWqkg59DlA51iwT+eriHG5ArMwD6/J1BIMoRWcDxAGvKT8yD4FzhDirlGcDKJPAOZcYd/7nERNwbpE2UJLrbQki3O+AcBJ44JJ05I4ElTIP4KXDMaiSCaEDgE7T2EwISimwbz2QbF/1nwr+Q4MWHnBFrRSQOwDRP+L2y40oMX4JsS5ut+0IdZQMAfnV70+jDD1zN6ZQEKf9vqQ1+hXO+foMbK2MuKoPBVATH1eqeDoRNMzQ7RZSzwbRQIb3e63u90XTvRiz/8WfI1U+ErK49wzwlRzrEk7O3B0YWuCaoHT05AjNcRiCqpKFC+qxs9ME3CjSXq1bn3epB0226kibRomqQnucMJ5gNs9MAw+iv8adDoSEdcLEee4V5N0YcNjBJI6RBkEgr3PcALGwodiB/MhywXCH+198xxYhy8xH9du6nLf8eHy/fSZcLIh39IQHj+NHy4fMIhmr+/Oz681w8hFHroY/Lt/It+MD/0Y+X5oxR8ox9CKMG7vpeYEIfNBJryE/KDPwu/uDKBjqMySPIzA4tcID+UouUF5XQ8zXf5wLv3UvOEkydfzRfFG/lRzU2gU/IrcLr3Elo7bCvQAyy0bxMxJ36ACgx1iCQN9swH1CklhONX6WCP/IAreRj58Rfx1R+7RSdicAAAAABJRU5ErkJggg==","wingdramon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJAAAADACAMAAADcFhp9AAAANlBMVEUAACEAAADw9PAhSYwILWP3liFCnrWM1++MprU6AACMVRnWAFLWdRn/+3OUAEIAAAD/qmsAAADeH6VMAAAAEnRSTlP/AP///////////////////wD6BYlcAAAEdUlEQVR42u2c3XbiMAyEoe2W/tDS93/a9UHbQZFle5zi3YsdXXCAypNPJ8ZJNE0Ox+PxcI3jdxyyOP4sapHWVg4C4oDe39/x7cM1yptf13h7e0u1pgoIm/ARtiKgIRBSX15eCsfX19flcilvysfNrt0SzBZg+SZb4nw+h01giIAYoM/PT8suKD417trDZsJNFWCb8DTl1XRCDQJigKBu0cnz6mQBeP+wjXSIgEggo3l8fMTr09NTUCzf+58oX0BrKTeR5OAqoBEQtlcHsMr752t4mqkCXl9fS1p4tT99fHyUYm5DBEQApbv5dDqByWjKN/sKMKA6cD6ErQiIBwKWndlgJfVTAUBTBUAkpfGV/MkX0CSQD5/duthAARiCmeTnHL4My3StLyAeCCol7Bdo2SmQrbB+A7bgtgoAvXHg8iO55BAQB4QNYIX16umFhB0R+/nDFgCWlVuagGggP4f8aYqfRrX66TvwDfJTGuSjkqAvIB4oHBrDYr0Zs12Rn7/jLvkCYoDwG8bZpO9IhtdO8n3yBcQBpV3mAxf9tXg6X0AEUJ1xXBOMuIB4IGtAtzybet/PGn4dfQHtAEL32S4JrPvcMnhm3aC+vuUn50MCGgFB+nyNlsGzww0a6m+sCwHNANXtktSt2ecGBfFgSAhoB5DvhYXfZO0WzLpBwVfA+asNwUVpHCOgBlDdvsQY3zfZ5wbZx5avYNf21soREAlk+zJ0MNFZxt7F1fi93CDfvLbhAuKByge4nr45glamAe12g6zaoRskIBII6sHYDr98dDZn3SBflV+p7XhcWxcCYoBaHluZB6khN+sGpeJp92dzPiSgLhDGP7soBC13Z9YNSsX9rM2bDQIigE4uMIcYd4dxg2pxTC8BzQLVbtC93J2WeOrEC4gE+lduUJ0sIB7o77tB43uDBNQGWuruDIc3vQ4BtYGWujudf0CvO6oC4oHWuTsdfZ/5o3sU/zOg5e7OVt8yvRuR9MEFNAJa6+44/YAe9G9NUgGNgNa6O4R+sC4ENARa7e709UFzaxAIqAu02t1h9E1ZQDzQUneH0c+tBQF1gda5Oy19nDyZVNNaEFADaJ2709LHJpp9agGNgBa5O6k+NpGYEAKigRa5O527p4K+gHigpe7OzrunBNQGWu7uzOsLaAi01t35sb6A+McIrr6Zanw7l4DaQLxbwzg9AloNNOXW1DQeOrWOpgoQ0BBo1q1J1VEA8js0/QIExABNuTX1E50QHcOPL0BADNCUWxMGYyDedJYJpgABMUBTbo2vw9P4ydcBGhYgoCHQrFtTP78Y63vZhjeE6oMoU4CAGKAptyb8/5B/Em5JNg5v+JEF3AxCAXFAvFuTLruQ9p21MOdaBYR8AZFAvFsTCsAagQ51eEZnv4A6X0A8EOnW+DXC2z+wFvpNtLqAZkNOQCMg0q3x9L4AmwH9VnU4EjSfgyagEdAONwgTKBTgz6XiLb6V4ZfmC2gINOvW4D8bIBE8PP+nkB+S03wBMUBTbs2ErbQrX0Cj+A2S6eoK6tQvdQAAAABJRU5ErkJggg==","xvmon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAABABAMAAACuDul1AAAAJFBMVEUAAAAAAACEtf8he//W1tb39/ecnJzOAAD/3iljY2O11v8AAABp+CvLAAAADHRSTlP/AP///////////wAI5F1kAAAEI0lEQVR42m2UzU8bRxjGn5nZNbuW1p4BNQckwuKgfvDhbAhBVcLBfLSXKAE17bVqpfwdPVeVoiCkXDhF6q3qgSocekhUS9BWVkMwxVVRWttr1AhSBTzr5cOG3Z0ebEMEfS8z886r0ej5vc9LIKAk4WhHVQBVgDDtqKN2tS4bRyaUbBgIjjok6NUGYgQAdYRGOHU4SIwYqdQVIhh7kCkJsWkEUV3tHF9tnDwYe0ESDWgwH5VomgMP6wsg6xzm/BauSTArUTwaVeU6u/uo6F1uQCfdA+Hh3qyG5RvqBVGz2dxJx7UTiWQK2K3ooBhcDGzrM4nlG3f+lWqm9WtJydKtpa6NRTQLdEnmEHapQTAz9veE3pCXXxfGn464Pcbr/ZypH/prFJIKUhwCgpWJMOFn1SQVpABQNaWS4SSyaqqZQE0loWxQeMSTNdjwmgnynHgyfAZmltBx9GLH9kpaX7VYhmkcGAc7cAh3ZF4DwqQjWciBdV+FGhCCAwLAqfCidSYC/x+s3uJw4eI8qNM4DwpCcBBxEVTQekGDOR9R6wwUDSXy1Klo8Ry2YkJCN+eBtwuwfP2Tbqlm4jmUXCYlzAXA4mDG2JN+M9q9tPNmZCA83Jt9lXBLXne5zswWh52xJ/0x2Yt2ATMP/5nQD/01szD+dOTAXzPGnvTHot1LtM1Bja9MRAWALN1a6vIHQdscsE8FlA0V/DIZlZGlbTDk+XFChs/gZ457wwxAeItD3vE3bgJYgWI39wOONofz6ymPassnVYGWYVpqttXVCEAdEJz5oil/bO7rlE0dwbRTXzTl198pb5dTm4b2li8iCgXUUgpffCUpzAW4Fkc8hy3X6pew0Wc/VjM0nkMJvpRYvn7vY/QCAOXQQbF8/dN3oWYwkkoN+VmQOQCWAsXg4vfdli4BgFg2VAh4vw9JZhbG+5OVHuPlXx9C5Uk1GPK2+UtzjapgRbDIz9IPgFVYXPG+PiibsCB92zj8jVfJe+YR3fnTjG3216PYrzZVvCKhbFjZLS+yHBCe5B6jHBz6/SkAHPp9AEJgetoGHKKpYRZyYEUNgwPryvFXNSA83+Si7RdyYV5x2dyc73LNeP+7b3GFkNiJAmi64ofJWtqVRP+m9hikKLTzXV6nj9ntHwkYuzvv8kQDbVD1ePfNh4nLHo3nELm+lDAXXFgcSNGibf0hmfFmZCCM9mZfJdw9L75dt0Y576gOpCkGF0m39RFOubw1rxbFxk+yWaABQHmvEIAINUqKYj0Q/vjPd9Ytnh9FsDy8rjSgD2FlyFWBlsmDZflTxIZ9ZVPIiuwswztw+mzbldjXpj8vAJyqTC8H0BvZFdmZBtR4Z031OCBcTiNgu3Cl9mX1h/Qq95WdyINoyFRXMVoINTZUVlFPzxKiEjJNPwgA5AwJERzAf91+DNIpvTL3AAAAAElFTkSuQmCC"};   // species id (or 'egg:group') -> asset id
+let PACK={...EMBED_PACK},ASSETS=null,DB=null;
+function applySprites(){const u=k=>SPR[k]||(PACK[k]?(String(PACK[k]).startsWith('data:')?PACK[k]:'/_blob/'+PACK[k]):null);Object.values(TREE).forEach(n=>{n.sheet=u(n.id)});Object.keys(EGGS).forEach(g=>{EGGS[g].sheet=u('egg:'+g)})}
+const nzm=t=>nz(t).replace(/mode$/,'');   // 'Imperialdramon_Fighter' ~ 'Imperialdramon Fighter Mode'
+function matchSprite(fname){const b=nzm(fname.replace(/\.[^.]+$/,''));
+  const raw=fname.toLowerCase();   // egg sheets: check the raw name, since nz() collapses double letters ('egg' -> 'eg')
+  if(raw.includes('digitama')||raw.includes('egg')){const g=Object.keys(EGGS).find(k=>EGGS[k].m.some(w=>raw.includes(w)));return 'egg:'+(g||Object.keys(EGGS)[0])}
+  const ids=Object.keys(TREE),ex=ids.find(id=>nzm(TREE[id].name)===b||nz(id)===b);if(ex)return ex;
+  const part=ids.filter(id=>b.length>=5&&(nzm(TREE[id].name).startsWith(b)||b.startsWith(nzm(TREE[id].name))));   // only if exactly one species fits
+  return part.length===1?part[0]:null}
+async function composeFrames(files){   // single frames (0.png ... 11.png, sheet order) -> one 3x4 sheet
+  const ims=await Promise.all(files.slice(0,12).map(f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=r.result};r.onerror=rej;r.readAsDataURL(f)})));
+  const w=ims[0].naturalWidth,h=ims[0].naturalHeight,c=document.createElement('canvas');c.width=w*3;c.height=h*4;const g=c.getContext('2d');
+  ims.forEach((im,i)=>g.drawImage(im,(i%3)*w,Math.floor(i/3)*h));return c.toDataURL('image/png');
+}
+let frameFor=null;
+$('sprb').onclick=()=>{if(busy)return;busy=true;
+  const opts=Object.values(TREE).map(n=>`<option value="${n.id}">${STAGES[n.stage]} - ${n.name}</option>`).join('');
+  show(`<b>Load sprites</b><br>Sheets: 3 columns x 4 rows of frames, file named after the digimon.<br>Single frames: pick the digimon, then choose its files (0.png to 11.png, same order as a sheet).<br><select style="width:100%;margin-top:6px">${opts}</select>`,
+    [['Load sprite sheets',()=>{hide();$('spr').click()}],['Load single frames for the selected digimon',()=>{frameFor=panel.querySelector('select').value;hide();$('frm').click()}],['Publish sprite pack for everyone (author)',publishPack],['Close',hide]])};
+$('frm').onchange=async e=>{
+  const fs=[...e.target.files].sort((a,b)=>(parseInt((a.name.match(/\d+/)||[0])[0])||0)-(parseInt((b.name.match(/\d+/)||[0])[0])||0));e.target.value='';
+  if(!fs.length||!frameFor||!TREE[frameFor])return;
+  try{SPR[frameFor]=await composeFrames(fs);
+    try{localStorage.setItem(spkey,JSON.stringify(SPR))}catch(err){say('Frames loaded, but the browser could not save them.')}
+    applySprites();say(`Loaded ${Math.min(fs.length,12)} frames for ${TREE[frameFor].name}`)}catch(err){say('Could not read those frames.')}};
+$('spr').onchange=e=>{
+  const files=[...e.target.files];if(!files.length)return;let ok=0,miss=[],loaded=[],left=files.length;busy=true;
+  const done=()=>{try{localStorage.setItem(spkey,JSON.stringify(SPR))}catch(err){say('Sprites loaded, but the browser could not save them.')}
+    applySprites();say(`Loaded ${ok} sprite sheet${ok===1?'':'s'}`+(miss.length?` (skipped: ${miss.join(', ')})`:''));e.target.value='';
+    show(`<b>Loaded ${ok} sprite sheet${ok===1?'':'s'}</b>`+(loaded.length?'<br>'+loaded.join('<br>'):'')+(miss.length?`<br><br><b>Not recognized (${miss.length}):</b><br>${miss.join('<br>')}<br>Rename them after the digimon (for example <i>Imperialdramon_Fighter.png</i>), or use "Load single frames" and pick the digimon.`:''),[['OK',hide]])};
+  files.forEach(f=>{const key=matchSprite(f.name);
+    if(!key){miss.push(f.name);if(--left===0)done();return}
+    const r=new FileReader();r.onload=()=>{const u=String(r.result);if(u.startsWith('data:image/png')){SPR[key]=u;ok++;loaded.push(f.name+' -> '+(key.startsWith('egg:')?'egg':TREE[key].name))}else miss.push(f.name);if(--left===0)done()};r.readAsDataURL(f)})};
+applySprites();
+function pickEgg(cb,cancel){
+  busy=true;
+  show('<b>Choose an egg</b><br>'+Object.values(EGGS).map(e=>`<b>${e.name}</b>: ${e.desc}`).join('<br>')+'<br>',
+    [...Object.entries(EGGS).map(([g,e])=>[`${e.icon} ${e.name}`,()=>cb(g)]),...(cancel?[['Cancel',hide]]:[])]);
+}
+const startPick=()=>pickEgg(g=>{pets=[fresh(g)];ai=0;s=pets[0];unlocked=false;sc=null;hide();save()});
+$('dgg').onclick=()=>{if(!inv.digidex)addItem('digidex');save();say('Digidex added to your bag (debug).')};
+let rstT=0;$('rst').onclick=()=>{if(Date.now()-rstT<3000){closeMenu();pets=[fresh()];ai=0;s=pets[0];unlocked=false;sc=null;setCtl([]);hide();save();$('rst').textContent='Reset all';startPick()}
+  else{rstT=Date.now();$('rst').textContent='Sure? click again';setTimeout(()=>$('rst').textContent='Reset all',3000)}};
+$('egg').onclick=()=>{if(busy||!(unlocked&&pets.length<2))return;pickEgg(g=>{const p=fresh(g);p.egg=true;p.eggT=5;p.log=['A new egg appeared!'];pets.push(p);hide();save()},true)};
+$('sw').onclick=()=>{if(busy||pets.length<2)return;ai=(ai+1)%pets.length;s=pets[ai]};
+setInterval(()=>{MB.swap.disabled=!(node().swap&&!s.egg&&!s.fridge);MB.fuse.disabled=!(!busy&&!sc&&fusionFor(s));$('egg').disabled=!(unlocked&&pets.length<2);$('sw').disabled=pets.length<2;$('swp').style.display=(pets.length>1&&!sc&&!busy&&panel.style.display!=='block'&&mnu.style.display!=='block')?'':'none';$('swp').textContent='⇄ '+(ai+1)+'/'+pets.length},400);
+$('swp').onclick=()=>{if(busy||sc||pets.length<2)return;ai=(ai+1)%pets.length;s=pets[ai];meetT0=0;meetNext=performance.now()+15000}
+$('pop').onclick=async()=>{
+  const dev=$('dev'),r=dev.getBoundingClientRect(),W=Math.ceil(r.width)+30,H=Math.ceil(r.height)+20;   // the window hugs the device
+  let w=null,pip=false;
+  if(window.documentPictureInPicture){try{w=await documentPictureInPicture.requestWindow({width:W,height:H});pip=true}catch(e){}}   // always-on-top mini window
+  if(!w){try{w=window.open('','pixelpetwin','popup=yes,width='+W+',height='+H)}catch(e){}}
+  if(!w){say('Pop-up blocked. Allow pop-ups for this page.');return}
+  w.document.title='Pixel Pet';w.document.head.appendChild($('sty').cloneNode(true));
+  const st=w.document.createElement('style');st.textContent='html,body{overflow:hidden}body{margin:0;padding:10px 20px 10px 10px;min-height:100vh;align-items:center}';w.document.head.appendChild(st);
+  w.document.body.appendChild(dev);
+  if(!pip)say('This browser cannot keep the window on top (use desktop Chrome or Edge).');
+  w.addEventListener('pagehide',()=>document.body.appendChild(dev));
+};
+/* ---- Desktop app (installed from the Claude desktop app): frameless, transparent, always-on-top floating overlay ---- */
+let DT=null,ovlOn=false;
+function appIcon(sz,tmpl){const c=document.createElement('canvas');c.width=c.height=sz;const g=c.getContext('2d'),u=sz/16;
+  if(tmpl){g.fillStyle='#000';[[5,2,6,1],[4,3,8,1],[3,4,10,6],[4,10,8,2],[5,12,6,1]].forEach(r=>g.fillRect(r[0]*u,r[1]*u,r[2]*u,r[3]*u))}
+  else{g.fillStyle='#d4261c';g.beginPath();g.roundRect(0,0,sz,sz,sz*.22);g.fill();g.fillStyle='#b9c9a0';g.fillRect(2*u,3*u,12*u,10*u);g.fillStyle='#fff';[[6,5,4,1],[5,6,6,5],[6,11,4,1]].forEach(r=>g.fillRect(r[0]*u,r[1]*u,r[2]*u,r[3]*u));g.fillStyle='#2b3320';g.fillRect(6*u,8*u,u,u);g.fillRect(9*u,8*u,u,u)}
+  return c.toDataURL('image/png')}
+const dtSize=()=>{const r=$('dev').getBoundingClientRect();return{width:Math.ceil(r.width),height:Math.ceil(r.height)+12}}   // exactly the UI (+6px top tabs, +6px bottom edge), so no invisible area blocks clicks beneath;
+async function enterOverlay(){
+  const cur=await DT.window.getOptions().catch(()=>null),a=(cur&&cur.applied)||{};
+  if(a.frame===false&&a.transparent&&a.alwaysOnTop){
+    ovlOn=true;document.documentElement.classList.add('ovl');
+    $('pop').textContent='Minimize';$('pop').title='Shrink to a small egg button that stays on screen; click it to bring the pet back';$('pop').onclick=miniOn;
+    try{await DT.window.place(dtSize())}catch(e){}
+    try{const w=dtSize(),g=await DT.window.getBounds();if(Math.abs(g.width-w.width)>2||Math.abs(g.height-w.height)>2)await DT.window.setBounds({x:g.x,y:g.y,width:w.width,height:w.height})}catch(e){}   // force the window to the UI's exact size
+    clickThrough(true);
+    try{await DT.window.setVisibleOnAllWorkspaces(true,{visibleOnFullScreen:true})}catch(e){}
+    try{if(await DT.permissions.state('menu-bar')==='granted')await DT.tray.set({icon:appIcon(36,true),toolTip:'Pixel Pet',menu:[{label:'Show pet',click:()=>DT.window.show()},{label:'Hide pet',click:()=>DT.window.hide()},{label:'Reload',click:()=>{save();keepTamer();location.reload()}}]})}catch(e){}
+    return true}
+  let last=0;try{last=+sessionStorage.getItem('pp.ovl')||0}catch(e){}
+  if(Date.now()-last<15000)return false;   // never rebuild the window in a loop
+  try{sessionStorage.setItem('pp.ovl',''+Date.now())}catch(e){}
+  await DT.window.setOptions({frame:false,transparent:true,alwaysOnTop:true,hasShadow:false,resizable:false,dragHeight:0});   // may reload the page
+  return await enterOverlay()}
+/* Click-through: the overlay window is a rectangle, so every pixel that is not the pet (transparent corners, any spare window area) must let clicks reach whatever is underneath.
+   The window ignores the mouse (but still receives mouse-move events, forward:true) and only takes it back while the pointer is over the pet or the egg. */
+let ctOn=false,ctIgn=null,ctDrag=false;
+function ctSet(ign){if(ign===ctIgn||!DT||!DT.window)return;ctIgn=ign;DT.window.setIgnoreMouseEvents(ign,{forward:true}).catch(()=>{ctIgn=null})}
+function clickThrough(on){ctOn=on;if(!on){ctIgn=null;try{DT.window.setIgnoreMouseEvents(false)}catch(e){}return}
+  if(clickThrough.bound)return;clickThrough.bound=1;
+  const over=e=>!!(e.target&&e.target.closest&&e.target.closest('#dev,#dot,#swp'));
+  document.addEventListener('pointermove',e=>{if(!ctOn||ctDrag)return;ctSet(!over(e))},true);
+  document.addEventListener('pointerdown',e=>{if(!ctOn)return;ctSet(!over(e))},true);
+  document.documentElement.addEventListener('mouseleave',()=>{if(ctOn&&!ctDrag)ctSet(true)});
+  ctSet(true)}
+let fullB=null,dragging=false;
+const MS=46;
+async function miniOn(){
+  document.documentElement.classList.add('mini');
+  try{fullB=await DT.window.getBounds();
+    let wa=null;try{const ds=await DT.screen.getAllDisplays(),cx0=fullB.x+fullB.width/2,cy0=fullB.y+fullB.height/2;
+      const d=ds.find(d=>cx0>=d.bounds.x&&cx0<d.bounds.x+d.bounds.width&&cy0>=d.bounds.y&&cy0<d.bounds.y+d.bounds.height)||ds[0];wa=d.workArea}catch(e){}   // work area = screen minus taskbar/dock/menu bar, so the egg sits above the clock
+    if(wa)await DT.window.setBounds({x:Math.round(wa.x+wa.width-MS-10),y:Math.round(wa.y+wa.height-MS-10),width:MS,height:MS});
+    else await DT.window.place({anchor:'bottom_right',margin:70,width:MS,height:MS})}
+  catch(e){document.documentElement.classList.remove('mini')}}
+async function miniOff(){
+  document.documentElement.classList.remove('mini');
+  try{if(fullB){const w=fullB.width,h=fullB.height;let x=fullB.x,y=fullB.y;
+      try{const ds=await DT.screen.getAllDisplays(),d=ds.find(d=>x>=d.bounds.x&&x<d.bounds.x+d.bounds.width&&y>=d.bounds.y&&y<d.bounds.y+d.bounds.height)||ds[0],wa=d.workArea;
+        x=Math.min(Math.max(x,wa.x),wa.x+wa.width-w);y=Math.min(Math.max(y,wa.y),wa.y+wa.height-h)}catch(e){}
+      await DT.window.setBounds({x,y,width:w,height:h})}
+    else await DT.window.place({pin:'top_left',...dtSize()})}catch(e){}}
+// drag the egg by hand (setBounds follows the pointer); a click without movement restores the pet
+(()=>{const dot=$('dot');let st=null,busyB=false;
+  dot.addEventListener('pointerdown',async e=>{if(!DT||!DT.window)return;ctDrag=true;ctSet(false);dot.setPointerCapture(e.pointerId);st={sx:e.screenX,sy:e.screenY,moved:false,b:await DT.window.getBounds().catch(()=>null)}});
+  dot.addEventListener('pointermove',async e=>{if(!st||!st.b)return;const dx=e.screenX-st.sx,dy=e.screenY-st.sy;
+    if(!st.moved&&Math.hypot(dx,dy)<5)return;st.moved=true;if(busyB)return;busyB=true;
+    try{await DT.window.setBounds({x:Math.round(st.b.x+dx),y:Math.round(st.b.y+dy),width:st.b.width,height:st.b.height})}catch(er){}busyB=false});
+  dot.addEventListener('pointerup',e=>{const was=st;st=null;ctDrag=false;if(was&&!was.moved)miniOff()});
+  dot.addEventListener('pointercancel',()=>{st=null;ctDrag=false})})();
+// Drag the pet from ANYWHERE on its UI (screen and buttons included): press, move more than 5px = drag the window (the click that would follow is swallowed); press and release without moving = a normal click.
+// Done by hand with setBounds, because native drag regions swallow mouse events and would break click-through.
+(()=>{const dv=$('dev');let st=null,drag=false,busy2=false,swallow=false;
+  dv.addEventListener('pointerdown',async e=>{if(!ovlOn||!DT||!DT.window||e.button!==0||e.target.closest('select,input,textarea'))return;
+    ctDrag=true;ctSet(false);st={sx:e.screenX,sy:e.screenY,id:e.pointerId,b:null};drag=false;swallow=false;
+    const g=await DT.window.getBounds().catch(()=>null);if(st)st.b=g},true);
+  dv.addEventListener('pointermove',async e=>{if(!st||!st.b)return;const dx=e.screenX-st.sx,dy=e.screenY-st.sy;
+    if(!drag){if(Math.hypot(dx,dy)<5)return;drag=true;try{dv.setPointerCapture(st.id)}catch(er){}}
+    if(busy2)return;busy2=true;
+    try{await DT.window.setBounds({x:Math.round(st.b.x+dx),y:Math.round(st.b.y+dy),width:st.b.width,height:st.b.height})}catch(er){}busy2=false},true);
+  const end=()=>{if(drag)swallow=true;st=null;drag=false;ctDrag=false;setTimeout(()=>{swallow=false},50)};
+  dv.addEventListener('pointerup',end,true);dv.addEventListener('pointercancel',end,true);
+  dv.addEventListener('click',e=>{if(swallow){e.stopPropagation();e.preventDefault();swallow=false}},true)})();
+async function leaveOverlay(){clickThrough(false);document.documentElement.classList.remove('mini','ovl');try{sessionStorage.setItem('pp.ovl',''+Date.now())}catch(e){}
+  await DT.window.setOptions({frame:true,transparent:false,alwaysOnTop:false,hasShadow:true,resizable:true})}
+async function initDesktop(){
+  try{if(window.claude&&claude.use)DT=await claude.use('desktop')}catch(e){}
+  if(!DT||!DT.window)return;
+  document.documentElement.classList.add('app');
+  $('pop').textContent='Hide';$('pop').title='Hide the window (bring it back from the menu bar or tray icon, or the Dock)';
+  $('pop').onclick=()=>DT.window.hide().catch(()=>{});
+  try{await DT.app.dock.setIcon(appIcon(256))}catch(e){}
+  try{if(await DT.permissions.state('overlay')==='granted')await enterOverlay()}catch(e){}
+  // returning here after a Quit that could not close the window: the page was reloaded to the title screen, so just tuck the window away
+  try{const q=+localStorage.getItem('pp.quit')||0;if(q&&Date.now()-q<15000){localStorage.removeItem('pp.quit');await sleep(600);await DT.window.hide()}}catch(e){}
+  // closing may only hide the window; getBounds() rejects while it is hidden or minimized, so poll it: shown again after being hidden = a fresh start at the title menu
+  let hidSince=0;setInterval(async()=>{if(!DT||!DT.window||window.PP_NATIVE)return;try{await DT.window.getBounds();
+      if(hidSince&&Date.now()-hidSince>2500&&TAMER){hidSince=0;try{localStorage.removeItem('pp.resume')}catch(e){}window.__ro=1;location.reload()}else hidSince=0}
+    catch(e){if(!hidSince)hidSince=Date.now()}},1500)}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+// Power button: save, then end the app. With no tray icon, closing the window ends the app; if the window refuses to close, fall back to reloading to the title screen and hiding.
+async function quitApp(){
+  try{if(TAMER){window.__ro=0;save()}}catch(e){}
+  window.__ro=1;try{localStorage.removeItem('pp.resume')}catch(e){}
+  try{if(DT&&DT.tray)await DT.tray.remove()}catch(e){}
+  if(window.PP_NATIVE){window.PP_NATIVE.quit();return}   // standalone app: really quit
+  try{window.close()}catch(e){}
+  setTimeout(()=>{try{localStorage.setItem('pp.quit',''+Date.now())}catch(e){}location.reload()},1200)}
+$('pwr').onclick=()=>{if(sc)return;quitApp()};
+ACT.desk=()=>{
+  const b=[['🔄 Reload',()=>{save();keepTamer();location.reload()}]];
+  if(DT&&DT.window&&!ovlOn)b.push(['Turn on floating overlay',async()=>{try{await DT.permissions.request(['overlay','menu-bar']);if(await DT.permissions.state('overlay')==='granted')await enterOverlay()}catch(e){say('Overlay failed: '+e.message)}hide()}]);
+  b.push(['👤 Switch tamer',()=>{save();try{localStorage.removeItem('pp.resume')}catch(e){}window.__ro=1;location.reload()}]);
+  b.push(['💾 Backup / restore save',()=>ACT.backup()]);
+  b.push(['Back',()=>ACT.options()]);
+  show('<div class="mt"><span>Desktop</span></div>Tamer: <b>'+(TAMER||'-')+'</b>',b);busy=true};
+ACT.backup=()=>{
+  let code='';try{code=btoa(unescape(encodeURIComponent(localStorage.getItem(KEY)||'')))}catch(e){}
+  show('<div class="mt"><span>Backup</span></div>Your save lives in this app only. To move it (browser to app, dev to live), copy the code below here, then paste it into <b>Restore</b> there.<br><textarea id="bk" readonly style="width:100%;height:60px;margin-top:4px">'+code+'</textarea><br>Restore from a code:<br><textarea id="bk2" style="width:100%;height:50px" placeholder="paste code here"></textarea>',
+    [['Copy code',()=>{try{navigator.clipboard.writeText(code);say('Code copied.')}catch(e){panel.querySelector('#bk').select()}}],
+     ['Restore (replaces this save!)',()=>{try{const v=decodeURIComponent(escape(atob(panel.querySelector('#bk2').value.trim())));const j=JSON.parse(v);if(!j||!Array.isArray(j.pets))throw 0;
+        window.__ro=1;localStorage.setItem(KEY,v);keepTamer();location.reload()}catch(e){say('That code is not a valid save.')}}],
+     ['Back',()=>ACT.desk()]]);busy=true};
+/* ---- Options (desktop settings, colours) ---- */
+const THEMES={classic:{n:'Classic (white and red)',v:{}},
+  ocean:{n:'Ocean (white and blue)',v:{'--red':'#1f6fd4','--redhi':'#5aa0f0','--redlo':'#123f86','--reddk':'#12408a','--shell':'#e6eef7','--shellhi':'#f6faff','--shelllo':'#c9d6e6','--padhi':'#f1f6fb','--padlo':'#d6e1ee','--edge':'#aebccd','--tab':'#b8c6d8'}},
+  midnight:{n:'Midnight (dark and orange)',v:{'--red':'#e0701a','--redhi':'#ffa05a','--redlo':'#8a3f08','--reddk':'#8a3f08','--shell':'#3c3f46','--shellhi':'#4b4f58','--shelllo':'#2c2e34','--padhi':'#44474f','--padlo':'#34363c','--edge':'#202226','--tab':'#2c2e34'}}};   // add more here: name + the CSS variables to override
+function applyTheme(k){const T=THEMES[k]||THEMES.classic,st=document.documentElement.style;
+  Object.keys(THEMES).forEach(x=>Object.keys(THEMES[x].v).forEach(c=>st.removeProperty(c)));Object.keys(T.v).forEach(c=>st.setProperty(c,T.v[c]))}
+let themeKey='classic';try{themeKey=localStorage.getItem('pp.theme')||'classic'}catch(e){}applyTheme(themeKey);
+const atTitle=()=>document.documentElement.classList.contains('ttl');
+ACT.options=()=>{const tt=atTitle();
+  show('<div class="mt"><span>Options</span></div>',[['🎨 Colors',()=>ACT.colors()],...(tt?[]:[['🖥 Desktop',()=>ACT.desk()]]),['Close',()=>{if(tt)showTitle();else hide()}]]);busy=true};
+ACT.colors=()=>{show('<div class="mt"><span>Colors</span></div>Pick the look of your V-pet.',[...Object.keys(THEMES).map(k=>[(k===themeKey?'● ':'○ ')+THEMES[k].n,()=>{themeKey=k;try{localStorage.setItem('pp.theme',k)}catch(e){}applyTheme(k);ACT.colors()}]),['Back',()=>ACT.options()]]);busy=true};
+$('ver').textContent=(window.PP_CHANNEL==='dev'?'DEV ':'')+(window.PP_BUILD||'');
+$('optb').onclick=()=>{if(sc||(busy&&!atTitle()))return;ACT.options()};
+/* ---- title screen: New pet / Load pet ---- */
+const TL=()=>{try{const l=JSON.parse(localStorage.getItem('pp.tamers')||'[]');return Array.isArray(l)?l:[]}catch(e){return[]}};
+function goTamer(name){try{const l=TL().filter(n=>n!==name);l.push(name);localStorage.setItem('pp.tamers',JSON.stringify(l));localStorage.setItem('pp.resume',JSON.stringify({name,t:Date.now()}))}catch(e){}
+  window.__ro=1;location.reload()}
+function showTitle(){document.documentElement.classList.add('ttl');busy=true;
+  show('<div class="mt"><span>Pixel Pet</span></div>Welcome, Tamer!<br><small>Version '+(window.PP_BUILD||'-')+'</small>',[['🥚 New pet',askName],['📂 Load pet',loadList],['⬇ Update',doUpdate]]);
+  if(!TL().length){const b=panel.querySelectorAll('button')[1];if(b){b.disabled=true;b.style.opacity='.4';b.title='No saved tamers yet'}}}
+async function doUpdate(){
+  const L=window.PP_LAUNCHER;if(!L){show('<div class="mt"><span>Update</span></div>Updates are handled by the installed app.',[['Back',showTitle]]);return}
+  show('<div class="mt"><span>Update</span></div>Checking for updates...');
+  let r;try{r=await L.check()}catch(e){r={status:'error'}}
+  if(r.changed)show('<div class="mt"><span>Update</span></div>Updated from <b>'+r.from+'</b> to <b>'+r.to+'</b>.'+(r.notes?'<br><small>'+String(r.notes).replace(/[<>&]/g,'')+'</small>':'')+'<br>The game was not started. Press OK to restart on the new version.',[['OK',()=>{window.__ro=1;if(L.apply)L.apply();else location.reload()}]]);
+  else if(r.status==='up to date')show('<div class="mt"><span>Update</span></div>You are up to date (<b>'+r.to+'</b>).',[['Back',showTitle]]);
+  else show('<div class="mt"><span>Update</span></div>Could not reach the update server right now ('+String(r.status||'unknown').slice(0,60)+'). Your installed version is <b>'+(r.to||window.PP_BUILD||'-')+'</b>.',[['Try again',doUpdate],['Back',showTitle]])}
+function askName(msg){show('<div class="mt"><span>New pet</span></div>Your tamer name (your save is stored under it):<br><input id="tn" maxlength="16" autocomplete="off" style="width:100%;margin-top:4px;padding:5px;font:inherit;box-sizing:border-box"><div id="tm" style="color:#a01010;min-height:14px;margin-top:3px"></div>',
+    [['Start',go],['Back',showTitle]]);
+  const inp=panel.querySelector('#tn'),tm=panel.querySelector('#tm');inp.focus();inp.addEventListener('keydown',e=>{if(e.key==='Enter')go()});
+  function go(){const n=(inp.value||'').trim().replace(/[^\p{L}\p{N} _-]/gu,'').replace(/\s+/g,' ').slice(0,16);
+    if(!n){tm.textContent='Type a name first.';return}
+    if(TL().some(x=>x.toLowerCase()===n.toLowerCase())){tm.textContent='That tamer already exists - use Load pet, or pick another name.';return}
+    goTamer(n)}}
+function loadList(){const l=TL();show('<div class="mt"><span>Load pet</span></div>Choose your tamer:',[...l.slice().reverse().map(n=>['👤 '+n,()=>goTamer(n)]),['Back',showTitle]])}
+addEventListener('pagehide',()=>save());
+// Closing the window may only hide it (tray icon), and reopening just shows the same page. Treat "hidden, then shown again" as closing and reopening: back to the title menu.
+let hiddenAt=0;document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){hiddenAt=Date.now();save();return}
+  if(!window.PP_NATIVE&&hiddenAt&&Date.now()-hiddenAt>1500&&TAMER){hiddenAt=0;try{localStorage.removeItem('pp.resume')}catch(e){}window.__ro=1;location.reload()}else hiddenAt=0});
+if(!TAMER)showTitle();
+initDesktop();
+addEventListener('keydown',e=>{if(ovlOn&&(e.key==='F5'||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='r'))){e.preventDefault();save();keepTamer();location.reload()}});
+const dataBlob=u=>{const [hd,b]=u.split(','),m=(hd.match(/:(.*?);/)||[])[1]||'image/png',bin=atob(b),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:m})};
+async function publishPack(){
+  if(!ASSETS||!DB){show('Only the artifact owner or an editor (signed in) can publish a sprite pack.',[['OK',hide]]);return}
+  const keys=Object.keys(SPR);if(!keys.length){show('Load your sprites first, then publish them.',[['OK',hide]]);return}
+  show('Uploading '+keys.length+' sprite sheets...');
+  try{const ids={...PACK};for(const k of keys){const r=await ASSETS.upload(dataBlob(SPR[k]));ids[k]=r.id}
+    await DB.doc('config/pack').set({ids});PACK=ids;applySprites();
+    show(`<b>Sprite pack published</b> (${keys.length} sheets).<br>Signed-in viewers now get these sprites automatically. For visitors who are not signed in, this manifest (ids only) must be embedded in the page's EMBED_PACK:<br><textarea readonly style="width:100%;height:80px;margin-top:6px">${JSON.stringify(ids)}</textarea>`,[['Close',hide]]);
+    panel.querySelector('textarea').onclick=e=>e.target.select()}
+  catch(err){show('Upload failed: '+((err&&err.message)||err),[['Close',hide]])}
+}
+(async()=>{try{if(!(window.claude&&claude.use))return;DB=await claude.use('db');
+  if(DB){const d=await DB.doc('config/pack').get();if(d.exists&&d.data().ids){PACK=Object.assign({},EMBED_PACK,d.data().ids);applySprites()}}}catch(e){}})();
+(async()=>{try{if(window.claude&&claude.use)ASSETS=await claude.use('assets')}catch(e){}})();
+const dsel=$('dsel');Object.values(TREE).sort((a,b)=>a.stage-b.stage).forEach(n=>{const o=document.createElement('option');o.value=n.id;o.textContent=`${STAGES[n.stage]} - ${n.name}`;dsel.appendChild(o)});
+$('dset').onclick=()=>{if(busy||sc)return;const id=dsel.value;if(!TREE[id])return;   // debug only: remove before release
+  s.egg=false;s.id=id;s.stage=TREE[id].stage;s.age=0;s.evoWait=null;if(s.stage>=2)unlocked=true;if(s.stage===3)s.lineId=id;say('[debug] Now '+TREE[id].name);save()};
+if(firstRun&&TAMER)startPick();
+</script>
+</body></html>

@@ -1,0 +1,38 @@
+{
+  "name": "pixel-pet",
+  "productName": "Pixel Pet",
+  "version": "1.0.0",
+  "description": "A tiny desktop virtual pet.",
+  "main": "main.js",
+  "author": "Pixel Pet",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "dist": "electron-builder --win --publish never"
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.9"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.pixelpet.app",
+    "productName": "Pixel Pet",
+    "files": ["main.js", "preload.js", "game/**/*", "assets/**/*", "package.json"],
+    "directories": { "buildResources": "build" },
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "deleteAppDataOnUninstall": false,
+      "runAfterFinish": true
+    },
+    "publish": [{ "provider": "github" }]
+  }
+}
